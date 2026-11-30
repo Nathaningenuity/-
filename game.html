@@ -97,6 +97,26 @@ button{font-family:inherit;cursor:pointer}
 .b-fate{background:var(--jade);color:#10201a}
 .total{color:var(--mute);font-size:17px}
 .keys{margin-left:auto;color:var(--faint);font-size:14px;line-height:1.9}
+.stamp{position:absolute;right:34px;top:26px;border:4px solid currentColor;border-radius:8px;padding:4px 14px;font-size:30px;font-weight:900;letter-spacing:.15em;transform:rotate(8deg) scale(2.2);opacity:0;animation:stampin .35s .25s cubic-bezier(.3,1.6,.5,1) forwards}
+.stamp.orig{color:var(--gold)}.stamp.absurd{color:var(--red)}.stamp.secret{color:var(--jade)}
+@keyframes stampin{to{transform:rotate(8deg) scale(1);opacity:.9}}
+.rbox{position:relative}
+.ava{cursor:pointer}.turn .name{cursor:pointer;border-bottom:1px dashed transparent}.turn:hover .name{border-bottom-color:var(--mute)}
+.remain{font-size:14px;color:var(--faint);white-space:nowrap}
+.modal{position:fixed;inset:0;background:#0b0705f2;z-index:55;display:grid;place-items:center;padding:16px;animation:fade .25s}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px 30px;max-width:1500px;width:100%;max-height:92vh;overflow:auto;position:relative}
+.mbox h3{margin:0 0 6px;font-size:28px;font-weight:900}
+.mbox .hint{color:var(--faint);font-size:15px;margin-bottom:14px}
+.mclose{position:absolute;right:14px;top:12px;background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:6px 12px;font-size:16px}
+.mapwrap{overflow-x:auto}
+.mapwrap svg{display:block;width:100%;height:auto;min-width:900px}
+.mapwrap text{font-family:var(--serif)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.ccard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;gap:14px}
+.ccard.me{border-color:var(--gold)}
+.ccard .ava{width:50px;height:50px;font-size:24px;cursor:default}
+.ccard b{font-size:20px}.ccard p{margin:4px 0 0;font-size:15px;line-height:1.7;color:var(--mute)}
+.ccard .q{display:block;margin-top:6px;color:var(--gold);font-size:14px}
 .toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);background:var(--jade);color:#10201a;padding:12px 22px;border-radius:10px;font-size:18px;font-weight:600;z-index:50;transition:opacity .3s;max-width:90vw;text-align:center}
 
 /* ---------- result overlay ---------- */
@@ -174,6 +194,10 @@ button{font-family:inherit;cursor:pointer}
     <div class="brand">茶馆<small>第一幕 · 一八九八年初秋</small></div>
     <div class="phases" id="phases"></div>
     <div class="tools">
+      <span class="remain" id="remain"></span>
+      <button class="tool" id="btnMap" title="路线图 (M)">🗺 路线图</button>
+      <button class="tool" id="btnPeople" title="人物 (R)">👥 人物</button>
+      <button class="tool" id="btnSound" title="声音">🔊</button>
       <button class="tool" id="btnUndo" title="回退一步 (Z)">↶ 回退</button>
       <button class="tool" id="btnFull" title="全屏">⛶ 全屏</button>
       <button class="tool" id="btnRestart">重新开场</button>
@@ -197,7 +221,7 @@ button{font-family:inherit;cursor:pointer}
     <button class="bbtn b-reveal" id="btnReveal">揭　晓</button>
     <button class="bbtn b-fate hidden" id="btnFate">平票！让时代来选</button>
     <div class="total" id="total"></div>
-    <div class="keys"><kbd>空格</kbd> 计时 · <kbd>A–G</kbd> 加票 · <kbd>Shift</kbd>+字母 减票 · <kbd>Enter</kbd> 揭晓 · <kbd>Z</kbd> 回退</div>
+    <div class="keys"><kbd>空格</kbd> 计时 · <kbd>A–G</kbd> 加票 · <kbd>Shift</kbd>+字母 减票 · <kbd>Enter</kbd> 揭晓 · <kbd>Z</kbd> 回退 · <kbd>M</kbd> 地图 · <kbd>R</kbd> 人物</div>
   </div>
 </section>
 
@@ -244,6 +268,9 @@ button{font-family:inherit;cursor:pointer}
     </div>
     <h3>你们这一局</h3>
     <div class="stats" id="stats"></div>
+    <h3>你们的路线，在整张地图上</h3>
+    <div class="hint" style="color:var(--faint);font-size:15px;margin-bottom:10px">每个点是一个剧情节点，红线是你们走过的路。所有的线，最后都汇进同一个点。</div>
+    <div class="mapwrap" id="endMap"></div>
     <h3>你们走过的路</h3>
     <ol class="route" id="route"></ol>
     <div class="moral">你们走过的路，和别人都不一样；<br>可是时代的判决，<em>一个字都没有改</em>。<br><span style="font-size:.6em;color:var(--mute)">性格决定了你怎么活，时代决定了你怎么结束。</span></div>
@@ -261,6 +288,8 @@ button{font-family:inherit;cursor:pointer}
   </div>
 </section>
 
+<div class="modal hidden" id="mapModal"><div class="mbox"><button class="mclose" data-close>关闭 ✕</button><h3>路线图</h3><div class="hint">亮着的是你们走过的地方；灰点是还没去过的剧情——每一次选择，都关上了别的门。</div><div class="mapwrap" id="midMap"></div></div></div>
+<div class="modal hidden" id="peopleModal"><div class="mbox"><button class="mclose" data-close>关闭 ✕</button><h3>茶馆里的人</h3><div class="hint">第一幕 · 一八九八年。金框是这一题轮到的人。</div><div class="cards" id="cards"></div></div></div>
 <div class="toast hidden" id="toast"></div>
 
 <script>
@@ -270,7 +299,21 @@ button{font-family:inherit;cursor:pointer}
    ========================================================= */
 const CHAR = {
   "王利发":"#e0ad4c","常四爷":"#d9634f","松二爷":"#7fb4d6","二德子":"#a7a7a7","马五爷":"#b593d6",
-  "刘麻子":"#c9a36b","康六":"#9fb47a","秦仲义":"#e4c78f","宋恩子":"#8a8f99","全班":"#f4e8d2"
+  "刘麻子":"#c9a36b","康六":"#9fb47a","秦仲义":"#e4c78f","宋恩子":"#8a8f99","唐铁嘴":"#cdb35a","黄胖子":"#cc8f6a","全班":"#f4e8d2"
+};
+const BIO = {
+  "王利发":["裕泰茶馆的掌柜","精明、圆滑、谁也不得罪。墙上那张“莫谈国事”就是他贴的。","“莫谈国事！”"],
+  "常四爷":["正红旗旗人","耿直，有骨气，爱这个国——结果被这个国抓了。","“我爱大清国，怕它完了！”"],
+  "松二爷":["旗人","胆小怕事，爱鸟如命。鸟儿比自己吃得还讲究。","“我的鸟儿！”"],
+  "二德子":["善扑营的打手","欺软怕硬，见了洋人的势力就矮半截。","“你威风啊？”"],
+  "马五爷":["吃洋教的","一句话就能镇住二德子——他背后站的是洋人。","“二德子，你威风啊！”"],
+  "刘麻子":["说媒拉纤的人贩子","专做买卖人口的生意，满嘴好话，心是黑的。","“十两银子，行不行？”"],
+  "康六":["京郊的穷苦农民","交不起租，眼看全家饿死，只好卖掉十五岁的女儿康顺子。","“我对不起我闺女！”"],
+  "秦仲义":["茶馆的房东，秦二爷","年轻、阔气，想变卖家产开工厂“实业救国”。","“我要办工厂！”"],
+  "宋恩子":["侦缉（特务）","和吴祥子一起，专抓“谭嗣同余党”，喝茶从不给钱。","“你们说的话，我们都听见了。”"],
+  "唐铁嘴":["算命先生","抽大烟，靠一张嘴混饭吃，给谁都说“印堂发亮”。","“我已经不吃大烟了，我改抽白面了！”"],
+  "黄胖子":["地面上的“调解人”","眼神不好，专给打群架的两拨人“说和”，两边都给他面子。","“都是自己弟兄，给我个面子！”"],
+  "全班":["你们","坐在台下的人。投票决定一切——除了结局。","“将！你完啦！”"]
 };
 const PHASES = ["开门","风波","交易","秦二爷","乡妇","锁人","终局"];
 const N = {};
@@ -323,6 +366,7 @@ node("q2_kecha",1,"松二爷","风波平息",
  c("继续逗鸟，假装没听见。","没人往那个角落看。康六一个人对着刘麻子，越缩越小。","q3_kang"),
  c("大声说：“这鸟儿叫得比人话好听！”","满堂茶客都看过来。刘麻子不满地瞪了松二爷一眼。","q3_niaojiao",{x:1}),
  c("把鸟笼递给常四爷：“老四，帮我看会儿，我去去就来。”","鸟笼到了常四爷手里。从他坐的位置，正好看得见刘麻子和康六。","q3_zhuan"),
+ c("招手叫唐铁嘴：“铁嘴，给常四爷相个面！”","算命的唐铁嘴打着哈欠凑了过来：“哟，四爷，您这面相……”","q3_tang"),
  c("（常四爷接着唱）“……扶保宋皇——”","茶客叫好。灰大褂的那两位，在本子上又添了一行。","q3_ji",{x:1,req:"q2_xi"})
 ]);
 node("q2_men",1,"常四爷","门外",
@@ -343,7 +387,8 @@ node("q2_hun",1,"王利发","混战",
  c("抄起算盘挡在中间：“别砸我的家具！”","算盘被打飞，珠子滚了一地，场面更乱了。","q3_luan"),
  c("扯着嗓子大喊：“巡警来啦！”","打手们一哄而散。可门口，真的出现了两个穿灰大褂的人。","q3_xu"),
  c("钻进柜台，拿绳子把自己绑上，装成受害者。","打完了，掌柜的被捆着躺在地上。两个穿灰大褂的人皱着眉走了过来。","q3_bang",{x:1,pull:"把自己绑起来，也躲不开要来盘问的人。"}),
- c("抄起扫帚加入战团，专打二德子的屁股。","二德子捂着屁股狼狈跳开，回头狠狠记住了王利发。","q3_luan",{x:1})
+ c("抄起扫帚加入战团，专打二德子的屁股。","二德子捂着屁股狼狈跳开，回头狠狠记住了王利发。","q3_luan",{x:1}),
+ c("派伙计去请黄胖子来“说和”。","不一会儿，地面上有名的黄胖子眯着眼睛进来了：“哎哟，都是自己弟兄！”","q3_huang")
 ]);
 node("q2_xi",1,"二德子","唱戏",
  "常四爷一段《铡美案》唱完，满堂叫好。二德子举着拳头，下不来台。",[
@@ -472,6 +517,20 @@ node("q3_zhuan",2,"常四爷","鸟笼在手",
  c("把鸟笼挂起来，走过去问康六怎么回事。","“大爷，我要卖闺女……”常四爷的拳头攥紧了。","q3_help"),
  c("打开笼门，把鸟放了。","黄鸟扑棱棱飞出去，在茶馆里绕了一圈——落在了宋恩子的帽子上。","q3_ji",{x:1,pull:"鸟儿出了笼，飞来飞去，还是在这间屋子里。"})
 ]);
+node("q3_tang",2,"唐铁嘴","相面",
+ "唐铁嘴眯着眼，盯着常四爷的脸看了半天，又瞟了一眼角落里那两个穿灰大褂的。",[
+ c("“四爷，您印堂发亮，一年之内必有大喜！”","常四爷哈哈一笑，扔给他一个铜子儿。——这卦算得，真准。","q3_kang"),
+ c("压低声音说实话：“四爷……您这面相，有牢狱之灾。”","常四爷的笑僵在脸上。角落里的宋恩子，抬眼看了过来。","q3_ji"),
+ c("（原著味道）先不相面，管王掌柜讨碗茶喝。","王利发叹气：“铁嘴，你把大烟戒了吧。”唐铁嘴：“我已经不吃大烟了——我改抽白面了！”","q3_kang"),
+ c("“我不给人相面了，我给大清国相个面！”","“大清国……印堂发黑啊。”满屋子的人吓得不敢出声。宋恩子慢慢站了起来。","q3_ji",{x:1,pull:"算命的都看出来了，只有大清国自己不信。"})
+]);
+node("q3_huang",2,"黄胖子","说和",
+ "黄胖子眼神不好，站在门口眯着眼四下作揖：“都给我个面子，有话好说！”",[
+ c("（原著味道）团团作揖：“都是自己弟兄，给我个面子！”","两边都给黄胖子面子，嘟嘟囔囔散了。茶馆照常开张。","q2_kecha"),
+ c("眼神太差，冲着柜台后的鸟笼作了个大揖。","“这位爷怎么不说话？”——满堂哄笑，架是打不起来了。","q2_kecha",{x:1,pull:"一场架，被一个近视眼说和了；一个时代，可没人说和得了。"}),
+ c("“这儿不方便，走，都上天泰轩讲理去！”","打手们呼啦啦全走了。王利发松了一口气：“谢天谢地。”","q2_kecha"),
+ c("说和完了，伸手向王利发要“辛苦钱”。","王利发咬着牙掏了钱。黄胖子临走还冲角落的灰大褂点了点头。","q3_ji")
+]);
 node("q3_help",2,"常四爷","管闲事",
  "常四爷站到了康六和刘麻子中间。刘麻子满脸堆笑：“四爷，这不关您的事。”",[
  c("掏出身上所有的钱：“人我买了，让她回家！”","一数——三两二钱。刘麻子笑了：“四爷，十两。”常四爷的手僵在半空。","q4_qin"),
@@ -543,7 +602,8 @@ const ARREST = next => [
  c("回头对王利发：“王掌柜，照顾好茶馆。”","王利发低着头，不敢应声。常四爷从容地走了出去。",next),
  c("“我真是谭嗣同的亲戚！”","“那正好，”宋恩子笑了，“省得我们找了。”",next,{x:1,req:"q2_mao"}),
  c("把鸟笼塞给王利发：“替松二爷喂鸟。”","鸟笼留在了柜台上。它的主人回不来了。",next,{req:"q3_zhuan"}),
- c("（松二爷）掏出洋表：“这个……能换条路走吗？”","宋恩子把表揣进怀里。铁链没有松。",next,{req:"q3_biao"})
+ c("（松二爷）掏出洋表：“这个……能换条路走吗？”","宋恩子把表揣进怀里。铁链没有松。",next,{req:"q3_biao"}),
+ c("（唐铁嘴在角落）“我就说有牢狱之灾吧！”","没人笑得出来。唐铁嘴自己也没笑。",next,{req:"q3_tang"})
 ];
 node("q8",5,"常四爷","锁人",
  "宋恩子掏出铁链：“走吧，四爷。还有你，松二爷。”吴祥子补了一句：“你们说的话，我们都听见了。”",ARREST("q7"));
@@ -582,6 +642,60 @@ function countPaths(id,mask){
 }
 const TOTAL_ROUTES = countPaths("q0",0);
 const TOTAL_NODES = Object.keys(N).length;
+
+/* 每个节点距终局的最少/最多步数；以及用于地图的层级 */
+const RANGE={END:[0,0]};
+function range(id){ if(RANGE[id]) return RANGE[id]; let a=1e9,b=0; for(const ch of N[id].choices){const r=range(ch.n);a=Math.min(a,r[0]+1);b=Math.max(b,r[1]+1);} return RANGE[id]=[a,b]; }
+Object.keys(N).forEach(range);
+const DEPTH={q0:0};
+(function(){ const order=[]; const seen=new Set();
+  (function topo(id){ if(seen.has(id)||id==="END") return; seen.add(id); N[id].choices.forEach(ch=>topo(ch.n)); order.unshift(id); })("q0");
+  order.forEach(id=>N[id].choices.forEach(ch=>{ DEPTH[ch.n]=Math.max(DEPTH[ch.n]||0,DEPTH[id]+1); }));
+})();
+
+/* 路线图（SVG） */
+function drawMap(el,full){
+  const path=S.path.map(p=>p.id), on=new Set(path), edges=new Set();
+  S.path.forEach(p=>edges.add(p.id+">"+N[p.id].choices[p.ci].n));
+  const cur=full?null:curId(); if(cur) on.add(cur);
+  const cols={}; Object.keys(DEPTH).forEach(id=>{(cols[DEPTH[id]]=cols[DEPTH[id]]||[]).push(id);});
+  const nc=Math.max(...Object.keys(cols).map(Number))+1, maxRows=Math.max(...Object.values(cols).map(c=>c.length));
+  const CW=118, RH=34, W=nc*CW+40, H=maxRows*RH+40, pos={};
+  Object.entries(cols).forEach(([d,ids])=>{ ids.sort((a,b)=>(N[a]?.phase??9)-(N[b]?.phase??9)||a.localeCompare(b));
+    const off=(maxRows-ids.length)*RH/2; ids.forEach((id,i)=>pos[id]=[20+d*CW+CW/2, 20+off+i*RH+RH/2]); });
+  let lines="",hot="",dots="";
+  Object.keys(N).forEach(id=>N[id].choices.forEach(ch=>{ const [x1,y1]=pos[id],[x2,y2]=pos[ch.n], mx=(x1+x2)/2;
+    const d=`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
+    if(edges.has(id+">"+ch.n)) hot+=`<path d="${d}" stroke="#cf3b2f" stroke-width="4" fill="none"/>`;
+    else lines+=`<path d="${d}" stroke="#4a3826" stroke-width="1" fill="none" opacity=".55"/>`; }));
+  Object.entries(pos).forEach(([id,[x,y]])=>{
+    const vis=on.has(id)||id==="END", isCur=id===cur, show=full||vis;
+    const label=id==="END"?"将！你完啦！":N[id].title;
+    dots+=`<circle cx="${x}" cy="${y}" r="${isCur?9:vis?7:4}" fill="${isCur?"#e0ad4c":vis?"#cf3b2f":"#6b5640"}" ${isCur?'stroke="#f4e8d2" stroke-width="2"':""}/>`;
+    if(show) dots+=`<text x="${x}" y="${y-11}" text-anchor="middle" font-size="${vis?13:11}" fill="${vis?"#f4e8d2":"#9c876b"}" font-weight="${vis?700:400}">${label}</text>`;
+  });
+  el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${lines}${hot}${dots}</svg>`;
+}
+function openModal(id){ $(id).classList.remove("hidden"); }
+function closeModals(){ document.querySelectorAll(".modal").forEach(m=>m.classList.add("hidden")); }
+function showMap(){ drawMap($("midMap"),false); openModal("mapModal"); }
+function showPeople(){
+  const who=$("game").classList.contains("hidden")?"":N[curId()]?.who;
+  $("cards").innerHTML=Object.entries(BIO).map(([n,[role,desc,line]])=>{const col=CHAR[n]||"#ccc";
+    return `<div class="ccard ${n===who?"me":""}"><div class="ava" style="background:${col};color:#1b120b;box-shadow:0 0 0 3px var(--bg),0 0 0 5px ${col}">${n==="全班"?"众":n[0]}</div><div><b>${n}</b> <span style="color:var(--faint);font-size:14px">${role}</span><p>${desc}</p><div class="q">${line}</div></div></div>`;}).join("");
+  openModal("peopleModal");
+}
+
+/* 声音 */
+let MUTE=false; try{ MUTE=localStorage.getItem("chaguan-mute")==="1"; }catch(e){}
+let AC=null;
+function tone(f1,f2,dur,type,vol){ if(MUTE) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime; o.type=type||"triangle";
+  o.frequency.setValueAtTime(f1,t); o.frequency.exponentialRampToValueAtTime(f2,t+dur*.8);
+  g.gain.setValueAtTime(vol||.4,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t+dur+.05);}catch(e){} }
+const SFX={ tick:()=>tone(900,700,.06,"square",.08), clack:()=>tone(520,180,.18,"triangle",.5),
+  gong:()=>{tone(220,90,1.4,"sine",.5);tone(330,140,1.1,"sine",.2);}, absurd:()=>{tone(300,600,.15,"square",.15);setTimeout(()=>tone(600,200,.3,"square",.15),150);} };
 
 /* 自检：每条路线都必须经过“锁人”和“康顺子被带走” */
 function validate(){
@@ -625,6 +739,7 @@ function render(){
   if(S.votes.length!==opts.length) S.votes=opts.map(()=>0);
   $("phases").innerHTML=PHASES.map((p,i)=>`<div class="ph ${i<n.phase?"done":i===n.phase?"now":""}">${p}</div>`).join("");
   $("stepno").textContent=`第 ${S.path.length+1} 题 · ${PHASES[n.phase]}`;
+  const rg=RANGE[id]; $("remain").textContent=rg[0]===rg[1]?`离终局还有 ${rg[0]} 步`:`离终局还有 ${rg[0]}–${rg[1]} 步`;
   $("title").textContent=n.title;
   $("who").textContent=n.who;
   const col=CHAR[n.who]||"#ccc";
@@ -663,7 +778,7 @@ function updateVotes(tieIdx){
 }
 function vote(i,d){
   if(i>=S.votes.length) return;
-  S.votes[i]=Math.max(0,S.votes[i]+d); updateVotes(); save();
+  S.votes[i]=Math.max(0,S.votes[i]+d); updateVotes(); save(); if(d>0) SFX.tick();
   const el=document.querySelectorAll(".opt")[i]; if(el){el.classList.add("bump");setTimeout(()=>el.classList.remove("bump"),150);}
 }
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.remove("hidden"); t.style.opacity=1; clearTimeout(toast.h); toast.h=setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.classList.add("hidden"),300)},2600); }
@@ -699,6 +814,10 @@ function choose(i){
   $("rVotes").innerHTML=tot?S.votes.map((v,j)=>`<span class="${j===i?"win":""}">${LETTERS[j]}：${v} 票</span>`).join(""):"<span>老师直接选定</span>";
   $("rTo").textContent=ch.n==="END"?"→ 下一幕：终局":`→ 故事转向：「${N[ch.n].title}」`;
   $("rNext").textContent=ch.n==="END"?"走向终局 →":"下一题 →";
+  const old=document.querySelector(".rbox .stamp"); if(old) old.remove();
+  const st=ch.x?["absurd","荒唐"]:ch.req?["secret","隐藏"]:ch.t.startsWith("（原著")?["orig","原著"]:null;
+  if(st) document.querySelector(".rbox").insertAdjacentHTML("afterbegin",`<div class="stamp ${st[0]}">${st[1]}</div>`);
+  ch.x?SFX.absurd():SFX.clack();
   $("result").classList.remove("hidden");
   $("rNext").focus();
 }
@@ -734,15 +853,16 @@ function ending(){
   const E=$("ending"); E.classList.remove("hidden"); E.scrollTop=0;
   ["clack","doneLine"].forEach(i=>$(i).classList.remove("on")); $("epi").classList.remove("on");
   $("blackout").classList.remove("hidden"); $("btnSkip").classList.remove("hidden");
-  buildRecap();
+  buildRecap(); drawMap($("endMap"),true);
   endTimers=[
-    setTimeout(()=>{ $("clack").classList.add("on"); thunk(); },900),
+    setTimeout(()=>{ $("clack").classList.add("on"); thunk(); SFX.gong(); },900),
     setTimeout(()=>$("doneLine").classList.add("on"),2400),
     setTimeout(showEpi,5200)
   ];
 }
 function showEpi(){ endTimers.forEach(clearTimeout); $("clack").classList.add("on"); $("doneLine").classList.add("on"); $("epi").classList.add("on"); $("btnSkip").classList.add("hidden"); }
 function thunk(){ // 棋子落盘的一声
+  if(MUTE) return;
   try{ const a=new (window.AudioContext||window.webkitAudioContext)(); const o=a.createOscillator(), g=a.createGain();
     o.type="triangle"; o.frequency.setValueAtTime(180,a.currentTime); o.frequency.exponentialRampToValueAtTime(60,a.currentTime+.25);
     g.gain.setValueAtTime(.6,a.currentTime); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.4);
@@ -788,6 +908,12 @@ $("btnResume").onclick=()=>startGame(false);
 $("btnRestart").onclick=()=>{ if(confirm("重新开场？本局进度会清空。")) startGame(true); };
 $("btnAgain").onclick=()=>startGame(true);
 $("btnUndo").onclick=undo;
+$("btnMap").onclick=showMap;
+$("btnPeople").onclick=showPeople;
+$("ava").onclick=showPeople; $("who").onclick=showPeople;
+const setSound=()=>{ $("btnSound").textContent=MUTE?"🔇":"🔊"; };
+$("btnSound").onclick=()=>{ MUTE=!MUTE; try{localStorage.setItem("chaguan-mute",MUTE?"1":"0");}catch(e){} setSound(); }; setSound();
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{ if(e.target===m||e.target.closest("[data-close]")) closeModals(); }));
 $("btnTimer").onclick=startTimer;
 $("btnReveal").onclick=reveal;
 $("btnFate").onclick=fate;
@@ -803,6 +929,7 @@ $("opts").addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{
   if(e.metaKey||e.ctrlKey||e.altKey) return;
+  if([...document.querySelectorAll(".modal")].some(m=>!m.classList.contains("hidden"))){ if(e.key==="Escape"||e.key.toLowerCase()==="m"||e.key.toLowerCase()==="r") closeModals(); return; }
   const inGame=!$("game").classList.contains("hidden"), inRes=!$("result").classList.contains("hidden");
   if(!$("ending").classList.contains("hidden")){ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); showEpi(); } return; }
   if(!inGame) { if(e.key==="Enter"&&!$("start").classList.contains("hidden")) startGame(true); return; }
@@ -812,6 +939,7 @@ document.addEventListener("keydown",e=>{
     return;
   }
   const k=e.key.toUpperCase(), li=LETTERS.indexOf(k);
+  if(k==="M"){ showMap(); return; } if(k==="R"){ showPeople(); return; }
   if(li>=0 && k.length===1){ vote(li,e.shiftKey?-1:1); return; }
   if(/^[1-7]$/.test(e.key)){ vote(+e.key-1,1); return; }
   if(e.key===" "){ e.preventDefault(); startTimer(); }
