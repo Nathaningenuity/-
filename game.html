@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>茶馆 · 全班投票</title>
+<meta name="description" content="话剧《茶馆》第一幕分支互动游戏：全班投票决定每一步，路线千变万化，终点只有一个。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#16100b; --bg2:#1e160f; --panel:#251b12; --panel2:#30231718;
+  --card:#2b2016; --card-h:#36281b;
+  --ink:#f4e8d2; --mute:#b9a487; --faint:#7d6a52; --line:#4a3826;
+  --red:#cf3b2f; --red-d:#8f241c; --gold:#e0ad4c; --jade:#6aa88e;
+  --serif:"Noto Serif SC","Songti SC","SimSun",serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--serif);
+  background-image:radial-gradient(ellipse at 50% -10%,#3a2615 0%,transparent 60%),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 2px,transparent 2px 4px);
+  overflow-x:hidden}
+button{font-family:inherit;cursor:pointer}
+.hidden{display:none!important}
+
+/* ---------- start ---------- */
+#start{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 16px;text-align:center}
+.seal{width:96px;height:96px;border:4px solid var(--red);color:var(--red);border-radius:10px;display:grid;place-items:center;font-size:44px;font-weight:900;transform:rotate(-6deg);margin-bottom:24px;box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 5px var(--red)}
+#start h1{font-size:clamp(44px,8vw,96px);margin:0;font-weight:900;letter-spacing:.12em}
+#start .sub{font-size:clamp(18px,2.4vw,26px);color:var(--gold);margin:8px 0 28px}
+.rules{max-width:820px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 28px;font-size:18px;line-height:1.8;color:var(--mute)}
+.rules b{color:var(--ink)}
+.rules kbd,.keys kbd{background:#0006;border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:0 7px;font-size:.85em;color:var(--ink);font-family:ui-monospace,monospace}
+.note{max-width:820px;margin-top:14px;font-size:15px;color:var(--faint);line-height:1.7}
+.big-btn{margin-top:26px;background:var(--red);color:#fff;border:0;border-radius:12px;padding:16px 56px;font-size:26px;font-weight:900;letter-spacing:.3em;box-shadow:0 6px 0 var(--red-d);transition:transform .1s}
+.big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--red-d)}
+.resume{margin-top:14px;background:none;border:1px solid var(--line);color:var(--mute);border-radius:10px;padding:10px 22px;font-size:17px}
+.stat-line{margin-top:18px;color:var(--gold);font-size:17px}
+
+/* ---------- game ---------- */
+#game{min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:18px;padding:12px 24px;border-bottom:1px solid var(--line);background:#0003;flex-wrap:wrap}
+.brand{font-weight:900;font-size:22px;letter-spacing:.1em;white-space:nowrap}
+.brand small{font-weight:400;color:var(--mute);font-size:14px;margin-left:8px;letter-spacing:0}
+.phases{display:flex;gap:4px;flex:1;min-width:280px}
+.ph{flex:1;text-align:center;font-size:13px;color:var(--faint);padding-top:8px;position:relative}
+.ph::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;border-radius:2px;background:var(--line)}
+.ph.done{color:var(--mute)}.ph.done::before{background:var(--gold)}
+.ph.now{color:var(--ink);font-weight:600}.ph.now::before{background:var(--red)}
+.tools{display:flex;gap:8px}
+.tool{background:var(--card);border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:7px 12px;font-size:15px}
+.tool:hover{color:var(--ink);border-color:var(--mute)}
+
+.stage{flex:1;display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1.5fr);gap:28px;padding:28px;max-width:1600px;width:100%;margin:0 auto}
+@media (max-width:980px){.stage{grid-template-columns:1fr;padding:16px;gap:18px}}
+.scene{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;position:relative;overflow:hidden;align-self:start}
+.scene::after{content:"莫谈国事";position:absolute;right:-6px;bottom:-14px;font-size:64px;font-weight:900;color:#ffffff07;letter-spacing:.1em;pointer-events:none}
+.stepno{color:var(--faint);font-size:15px;letter-spacing:.1em}
+.scene h2{font-size:clamp(30px,3.4vw,46px);margin:6px 0 18px;font-weight:900}
+.turn{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.ava{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:900;color:#1b120b;flex:none;box-shadow:0 0 0 3px var(--bg),0 0 0 5px currentColor}
+.turn .lab{font-size:15px;color:var(--mute)}
+.turn .name{font-size:28px;font-weight:900}
+.scene p{font-size:clamp(19px,1.7vw,24px);line-height:1.85;margin:0}
+.trail{margin-top:20px;padding-top:16px;border-top:1px dashed var(--line);font-size:15px;color:var(--faint);line-height:1.7}
+.trail b{color:var(--mute);font-weight:600}
+
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:start}
+@media (max-width:700px){.opts{grid-template-columns:1fr}}
+.opt{position:relative;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px 18px 14px 74px;min-height:150px;display:flex;flex-direction:column;transition:border-color .2s,background .2s,transform .2s;overflow:hidden}
+.opt:hover{background:var(--card-h)}
+.opt .k{position:absolute;left:14px;top:14px;width:46px;height:46px;border-radius:10px;background:var(--bg);border:2px solid var(--line);display:grid;place-items:center;font-size:26px;font-weight:900;color:var(--gold)}
+.opt .t{font-size:clamp(18px,1.5vw,22px);line-height:1.6;flex:1}
+.opt .secret{display:inline-block;font-size:12px;color:var(--bg);background:var(--jade);border-radius:4px;padding:1px 7px;margin-bottom:6px;letter-spacing:.05em}
+.opt .row{display:flex;align-items:center;gap:10px;margin-top:12px}
+.opt .tb{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;line-height:1}
+.opt .tb:hover{border-color:var(--gold)}
+.opt .n{font-size:34px;font-weight:900;min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
+.opt .pick{margin-left:auto;background:none;border:1px solid var(--line);color:var(--mute);border-radius:9px;padding:8px 14px;font-size:15px}
+.opt .pick:hover{border-color:var(--red);color:var(--ink);background:var(--red-d)}
+.opt .meter{position:absolute;left:0;bottom:0;height:5px;background:var(--gold);width:0;transition:width .3s}
+.opt.lead{border-color:var(--gold)}
+.opt.tie{border-color:var(--jade);animation:pulse 1s infinite}
+.opt.bump{transform:scale(1.025)}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #6aa88e33}}
+
+.bar{display:flex;align-items:center;gap:14px;padding:14px 28px 22px;max-width:1600px;width:100%;margin:0 auto;flex-wrap:wrap}
+.timer{display:flex;align-items:center;gap:12px}
+.ring{width:58px;height:58px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:900}
+.bbtn{border:0;border-radius:12px;padding:14px 26px;font-size:20px;font-weight:900;letter-spacing:.1em}
+.b-time{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.b-reveal{background:var(--red);color:#fff;box-shadow:0 5px 0 var(--red-d)}
+.b-fate{background:var(--jade);color:#10201a}
+.total{color:var(--mute);font-size:17px}
+.keys{margin-left:auto;color:var(--faint);font-size:14px;line-height:1.9}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);background:var(--jade);color:#10201a;padding:12px 22px;border-radius:10px;font-size:18px;font-weight:600;z-index:50;transition:opacity .3s;max-width:90vw;text-align:center}
+
+/* ---------- result overlay ---------- */
+#result{position:fixed;inset:0;background:#0b0705f5;display:grid;place-items:center;z-index:40;padding:20px;animation:fade .3s}
+@keyframes fade{from{opacity:0}}
+.rbox{max-width:980px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:34px 40px;animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{transform:translateY(30px);opacity:0}}
+.rbox .who{color:var(--gold);font-size:18px;letter-spacing:.1em}
+.rbox .choice{font-size:clamp(22px,2.2vw,30px);font-weight:600;margin:8px 0 20px;line-height:1.55}
+.rbox .choice .k{color:var(--red);font-weight:900;margin-right:10px}
+.rbox .res{font-size:clamp(22px,2.2vw,30px);line-height:1.8;border-left:5px solid var(--red);padding-left:20px}
+.rbox .pull{margin-top:22px;color:var(--red);font-size:clamp(18px,1.7vw,22px);font-style:italic}
+.rbox .pull::before{content:"时代的回声 · ";font-style:normal;font-weight:900}
+.votes{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.votes span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 12px;color:var(--mute);font-size:16px}
+.votes span.win{border-color:var(--gold);color:var(--gold)}
+.rfoot{display:flex;justify-content:space-between;align-items:center;margin-top:26px;gap:12px;flex-wrap:wrap}
+.rfoot .to{color:var(--faint);font-size:16px}
+.b-next{background:var(--gold);color:#1b120b;box-shadow:0 5px 0 #8c6a26}
+
+/* ---------- ending ---------- */
+#ending{position:fixed;inset:0;background:#000;z-index:60;overflow-y:auto}
+.blackout{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.clack{font-size:clamp(90px,18vw,240px);font-weight:900;color:var(--red);opacity:0;transform:scale(2.4)}
+.clack.on{animation:slam .5s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes slam{to{opacity:1;transform:scale(1)}}
+.done-line{font-size:clamp(40px,7vw,96px);font-weight:900;opacity:0;letter-spacing:.15em}
+.done-line.on{animation:fadein 1.2s forwards}
+@keyframes fadein{to{opacity:1}}
+.skip{position:fixed;right:20px;bottom:20px;background:none;border:1px solid #333;color:#777;border-radius:8px;padding:8px 14px;z-index:61}
+.epi{max-width:980px;margin:0 auto;padding:40px 20px 80px;opacity:0;transition:opacity 1.2s}
+.epi.on{opacity:1}
+.epi h3{font-size:30px;color:var(--gold);letter-spacing:.2em;margin:44px 0 16px;font-weight:900}
+.verdict{display:grid;gap:12px}
+.verdict div{background:#140c08;border-left:6px solid var(--red);padding:16px 20px;font-size:clamp(20px,2vw,26px);line-height:1.6}
+.later{font-size:clamp(18px,1.7vw,22px);line-height:2;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stats div{background:#140c08;border:1px solid #2a1d13;border-radius:12px;padding:16px}
+.stats b{display:block;font-size:clamp(26px,2.6vw,40px);word-break:break-all;color:var(--ink)}
+.stats span{color:var(--faint);font-size:15px}
+.route{list-style:none;padding:0;margin:0;counter-reset:s}
+.route li{position:relative;padding:12px 0 12px 54px;border-bottom:1px solid #22170f;font-size:17px;line-height:1.7;color:var(--mute)}
+.route li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:12px;width:36px;height:36px;border-radius:50%;background:#1d130c;display:grid;place-items:center;color:var(--gold);font-weight:900}
+.route .w{color:var(--ink);font-weight:600}
+.route .x{color:var(--red);font-size:13px;border:1px solid var(--red);border-radius:4px;padding:0 6px;margin-left:6px}
+.route .p{display:block;color:var(--red);font-style:italic;font-size:15px}
+.moral{text-align:center;font-size:clamp(24px,3vw,40px);font-weight:900;line-height:1.7;margin:60px 0 30px}
+.moral em{color:var(--red);font-style:normal}
+.ebtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.discuss{background:#140c08;border:1px dashed #3a2a1c;border-radius:12px;padding:18px 24px;font-size:18px;line-height:1.9;color:var(--mute)}
+.discuss ol{margin:0;padding-left:22px}
+</style>
+</head>
+<body>
+
+<!-- ================= START ================= -->
+<section id="start">
+  <div class="seal">茶</div>
+  <h1>茶　馆</h1>
+  <div class="sub">第一幕 · 一八九八 · 全班投票版</div>
+  <div class="rules">
+    <b>玩法：</b>每一题，全班举手投票，决定剧中人物下一步怎么做。每个选择都会把故事带到<b>完全不同</b>的下一幕——不同的情境、不同的人物、不同的选项，有些选项<b>只在特定路线上才会出现</b>。<br>
+    <b>可是——</b>不管你们怎么选，荒唐也好、英勇也好、躲也好，最后都会走到同一个地方。<br>
+    <b>老师操作：</b>按 <kbd>空格</kbd> 开始举手计时 → 用 <kbd>A</kbd><kbd>B</kbd><kbd>C</kbd><kbd>D</kbd> 给对应选项加票（<kbd>Shift</kbd>+字母减票），或点 ＋/− → 按 <kbd>Enter</kbd> 揭晓票数最多的选项。平票时可以点「让时代来选」。<kbd>Z</kbd> 回退一步。
+  </div>
+  <div class="note">提示：剧情严格取材于老舍《茶馆》第一幕。其中涉及买卖人口（康顺子、乡妇卖女）的情节，游戏中始终严肃处理——它们是那个时代真实的苦难，不是笑料。</div>
+  <button class="big-btn" id="btnStart">开　场</button>
+  <button class="resume hidden" id="btnResume">继续上次的进度</button>
+  <div class="stat-line" id="routeCount"></div>
+</section>
+
+<!-- ================= GAME ================= -->
+<section id="game" class="hidden">
+  <div class="top">
+    <div class="brand">茶馆<small>第一幕 · 一八九八年初秋</small></div>
+    <div class="phases" id="phases"></div>
+    <div class="tools">
+      <button class="tool" id="btnUndo" title="回退一步 (Z)">↶ 回退</button>
+      <button class="tool" id="btnFull" title="全屏">⛶ 全屏</button>
+      <button class="tool" id="btnRestart">重新开场</button>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="scene">
+      <div class="stepno" id="stepno"></div>
+      <h2 id="title"></h2>
+      <div class="turn"><div class="ava" id="ava"></div><div><div class="lab">轮到</div><div class="name" id="who"></div></div></div>
+      <p id="sceneText"></p>
+      <div class="trail" id="trail"></div>
+    </div>
+    <div class="opts" id="opts"></div>
+  </div>
+  <div class="bar">
+    <div class="timer">
+      <div class="ring"><svg width="58" height="58"><circle cx="29" cy="29" r="25" fill="none" stroke="#4a3826" stroke-width="5"/><circle id="ringArc" cx="29" cy="29" r="25" fill="none" stroke="#e0ad4c" stroke-width="5" stroke-dasharray="157" stroke-dashoffset="0" stroke-linecap="round"/></svg><span id="ringNum">20</span></div>
+      <button class="bbtn b-time" id="btnTimer">举手计时</button>
+    </div>
+    <button class="bbtn b-reveal" id="btnReveal">揭　晓</button>
+    <button class="bbtn b-fate hidden" id="btnFate">平票！让时代来选</button>
+    <div class="total" id="total"></div>
+    <div class="keys"><kbd>空格</kbd> 计时 · <kbd>A–G</kbd> 加票 · <kbd>Shift</kbd>+字母 减票 · <kbd>Enter</kbd> 揭晓 · <kbd>Z</kbd> 回退</div>
+  </div>
+</section>
+
+<!-- ================= RESULT ================= -->
+<div id="result" class="hidden">
+  <div class="rbox">
+    <div class="who" id="rWho"></div>
+    <div class="choice" id="rChoice"></div>
+    <div class="res" id="rRes"></div>
+    <div class="pull hidden" id="rPull"></div>
+    <div class="votes" id="rVotes"></div>
+    <div class="rfoot">
+      <div class="to" id="rTo"></div>
+      <div style="display:flex;gap:10px">
+        <button class="bbtn b-time" id="rBack">↶ 改选</button>
+        <button class="bbtn b-next" id="rNext">下一题 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ENDING ================= -->
+<section id="ending" class="hidden">
+  <button class="skip" id="btnSkip">跳过动画</button>
+  <div class="blackout" id="blackout">
+    <div class="clack" id="clack">将！</div>
+    <div class="done-line" id="doneLine">你完啦！</div>
+  </div>
+  <div class="epi" id="epi">
+    <h3>时代的判决</h3>
+    <div class="verdict">
+      <div>常四爷、松二爷被宋恩子锁走——罪名，是一句话。</div>
+      <div>康顺子被卖给庞太监——价钱，是十两银子。</div>
+      <div>大清国——要完了。</div>
+    </div>
+    <h3>几十年后</h3>
+    <div class="later">
+      戊戌之后是庚子，庚子之后是辛亥。大清国真的完了，可日子没有变好。<br>
+      王利发“改良”了一辈子，最后在自己的茶馆里上了吊。<br>
+      常四爷出狱后挑着担子卖花生米，到老也没等来他爱的那个国。<br>
+      秦仲义的工厂被没收，拆成一堆废铁。<br>
+      康顺子在庞家熬了十几年，带着养子逃回裕泰，已是满头白发。<br>
+      三个老人在空茶馆里给自己撒起了纸钱。
+    </div>
+    <h3>你们这一局</h3>
+    <div class="stats" id="stats"></div>
+    <h3>你们走过的路</h3>
+    <ol class="route" id="route"></ol>
+    <div class="moral">你们走过的路，和别人都不一样；<br>可是时代的判决，<em>一个字都没有改</em>。<br><span style="font-size:.6em;color:var(--mute)">性格决定了你怎么活，时代决定了你怎么结束。</span></div>
+    <h3>课堂讨论</h3>
+    <div class="discuss"><ol>
+      <li>你们哪一次的选择，最“像”原著里的人物？哪一次最不像？为什么不像也没能改变结局？</li>
+      <li>游戏里谁的选项最多、谁的选项最少？康六真的有“选择”吗？</li>
+      <li>如果要让结局真的改变，需要改变的是某一个人的选择，还是别的什么？</li>
+      <li>“莫谈国事”四个字，在你们这条路线里出现了几次？它保护了谁？</li>
+    </ol></div>
+    <div class="ebtns" style="margin-top:30px">
+      <button class="big-btn" id="btnAgain">换一条路再来</button>
+      <button class="resume" id="btnCopy">复制本局路线</button>
+    </div>
+  </div>
+</section>
+
+<div class="toast hidden" id="toast"></div>
+
+<script>
+/* =========================================================
+   剧情数据：节点 → 选项 → 下一节点
+   c(选项文字, 即时后果, 下一节点, {x:荒诞, pull:时代回声, req:需先经过的节点})
+   ========================================================= */
+const CHAR = {
+  "王利发":"#e0ad4c","常四爷":"#d9634f","松二爷":"#7fb4d6","二德子":"#a7a7a7","马五爷":"#b593d6",
+  "刘麻子":"#c9a36b","康六":"#9fb47a","秦仲义":"#e4c78f","宋恩子":"#8a8f99","全班":"#f4e8d2"
+};
+const PHASES = ["开门","风波","交易","秦二爷","乡妇","锁人","终局"];
+const N = {};
+function c(t,r,n,o){ return Object.assign({t,r,n},o||{}); }
+function node(id,phase,who,title,scene,choices){ N[id]={id,phase,who,title,scene,choices}; }
+
+/* ---------- 开场 ---------- */
+node("q0",0,"王利发","茶馆开门",
+ "一八九八年初秋，戊戌变法刚刚失败。北京裕泰大茶馆一早开门，掌柜王利发正擦着桌子，墙上贴着“莫谈国事”。常四爷和松二爷提着鸟笼进门落座。门帘一掀——善扑营的二德子带着两个打手闯了进来，四下打量，像在找茬。",[
+ c("赶紧上前赔笑：“二爷，您里边请！刚沏的上好香片。”","二德子得意地坐下，翘起二郎腿。常四爷在一旁冷冷看着，嘴里嘀咕了一句：“打不起来。”","q1a"),
+ c("假装没看见，躲到柜台后头打算盘。","掌柜的不见了。二德子扫了一圈，目光落在常四爷身上。","q1b"),
+ c("冲常四爷喊：“四爷，您不是说打不起来吗？您给说两句！”","全场的目光齐刷刷落到常四爷身上。二德子眯起了眼睛。","q1c"),
+ c("从柜台底下抽出一把旧扫帚，摆个架势：“谁敢在我茶馆闹事！”","全场愣住。角落里吃洋教的马五爷，轻轻笑了一声。","q1d",{x:1,pull:"一把扫帚挡不住善扑营，更挡不住时代。"})
+]);
+
+/* ---------- 第一层：二德子 ---------- */
+node("q1a",1,"常四爷","摔碗",
+ "二德子听见常四爷嘀咕“打不起来”，“啪”地把茶碗摔在地上：“你说谁呢？”满屋子的人都不出声了。",[
+ c("（原著）“要抖威风，跟洋人干去！洋人厉害，英法联军烧了圆明园，尊家吃着官饷，可没见您去冲锋打仗！”","二德子暴怒扑来。角落里传来一声：“二德子，你威风啊！”——是马五爷。二德子立刻蔫了。","q2_kecha"),
+ c("一言不发，把鸟笼挂好，起身往外走。","“站住！”二德子追了出去。王利发拦都拦不住。","q2_men"),
+ c("抄起茶碗朝二德子砸过去：“打你就打你！”","碗在柱子上碎了，人没伤着。二德子一招手：“弟兄们！”","q2_hun"),
+ c("清清嗓子，忽然唱起京戏：“包龙图打坐在开封府——”","二德子举着拳头僵在半空，茶客们哄堂大笑。角落里有两个穿灰大褂的人，没笑。","q2_xi",{x:1,pull:"戏唱得再响，墙上那张“莫谈国事”也还贴着。"})
+]);
+node("q1b",1,"常四爷","软柿子",
+ "柜台后面空空荡荡。二德子一脚踩上常四爷的板凳：“就是你刚才说打不起来？”",[
+ c("冷笑：“掌柜的躲了，你们就专挑软柿子捏？要抖威风，跟洋人干去！”","二德子气得脸发紫，正要动手，马五爷在角落开口：“二德子，你威风啊！”他立刻蔫了。","q2_kecha"),
+ c("拉起松二爷：“走，换家茶馆喝去。”","两人提着鸟笼出了门。身后的事，他们暂时看不见了。","q2_cuo"),
+ c("把松二爷的鸟笼往桌上一推：“拿去，别伤人。”","二德子一把抢过鸟笼，扬长而去。松二爷的脸一下子白了。","q2_niao"),
+ c("忽然深深一鞠躬：“爷，我错了！我请您吃炖牛肉！”","二德子得意忘形。马五爷看了常四爷一眼，满是鄙夷。","q2_bei",{x:1,pull:"低头也没用——该来的，还是会来。"})
+]);
+node("q1c",1,"常四爷","甩锅",
+ "被王掌柜一嗓子推到台前，常四爷和二德子大眼瞪小眼。常四爷眼珠一转。",[
+ c("“王掌柜让我劝您，他说您是条好汉。”","二德子转怒为喜，乐呵呵地去找王利发套近乎。王利发在柜台后头直冒汗。","q2_wang"),
+ c("“我刚才说的不是您，是您背后那几位爷。”","二德子一回头——常四爷趁机溜出了门。","q2_men"),
+ c("硬气回怼：“要抖威风，跟洋人干去！”","二德子扑上来，被马五爷一句“二德子，你威风啊！”喝住。","q2_kecha"),
+ c("掏出一张纸：“看见没有？我是谭嗣同的亲戚！你动我试试？”","二德子吓得一哆嗦。角落里的宋恩子放下茶碗，慢慢掏出一个小本子。","q2_mao",{x:1,pull:"一八九八年秋天，“谭嗣同”三个字不是护身符，是催命符。"})
+]);
+node("q1d",1,"马五爷","扫帚",
+ "王利发举着扫帚，手直抖。二德子愣了一下，哈哈大笑。所有人都看向角落里那位吃洋教的马五爷。",[
+ c("（原著）“二德子，你威风啊！”","二德子立刻收了笑，过去请安：“马五爷，您在这儿哪？我可眼拙，没看见您！”灰溜溜坐下了。","q2_kecha"),
+ c("“王掌柜，你这扫帚不错，卖给我吧。”","王利发懵了。二德子笑得直拍桌子。","q2_sao",{x:1}),
+ c("继续喝茶，一言不发，只是摇头。","二德子觉得没趣，骂骂咧咧坐到一边。","q2_kecha"),
+ c("站起来，用洋文冷冷地说：“Get out!”","二德子一个字也没听懂，却被这气势吓退了三步。","q2_ying",{x:1,pull:"一句洋话就能吓退二德子——这本身就是这个时代最荒唐的地方。"})
+]);
+
+/* ---------- 第二层：风波的余波 ---------- */
+node("q2_kecha",1,"松二爷","风波平息",
+ "风波总算平息了。角落里，人贩子刘麻子正拉着一个面黄肌瘦的乡下人——康六——压低了嗓子谈着什么。松二爷提着鸟笼，耳朵却竖着。",[
+ c("好奇地凑过去听。","刘麻子顺手从怀里掏出一块亮闪闪的洋表：“松二爷，瞧瞧这个！”","q3_biao"),
+ c("继续逗鸟，假装没听见。","没人往那个角落看。康六一个人对着刘麻子，越缩越小。","q3_kang"),
+ c("大声说：“这鸟儿叫得比人话好听！”","满堂茶客都看过来。刘麻子不满地瞪了松二爷一眼。","q3_niaojiao",{x:1}),
+ c("把鸟笼递给常四爷：“老四，帮我看会儿，我去去就来。”","鸟笼到了常四爷手里。从他坐的位置，正好看得见刘麻子和康六。","q3_zhuan"),
+ c("（常四爷接着唱）“……扶保宋皇——”","茶客叫好。灰大褂的那两位，在本子上又添了一行。","q3_ji",{x:1,req:"q2_xi"})
+]);
+node("q2_men",1,"常四爷","门外",
+ "常四爷出了茶馆，二德子骂骂咧咧追出来。门口有个卖冰糖葫芦的，正吆喝着。",[
+ c("买串糖葫芦，边吃边走。","二德子追丢了。常四爷晃晃悠悠，离茶馆越来越远。","q3_cuo"),
+ c("转身：“有本事去前门打洋人！”","二德子一愣。常四爷趁机钻进了旁边的胡同。","q3_hutong"),
+ c("站在门口不动，等他扑过来。","二德子一个猛扑——常四爷侧身一让，二德子摔了个嘴啃泥。众人哄笑，常四爷回茶馆坐下。","q2_kecha"),
+ c("把整个糖葫芦摊子买下，请满街的小孩吃。","满街小孩围上来，二德子被挤得寸步难行。常四爷拍拍手，又回了茶馆。","q2_kecha",{x:1,pull:"一串糖葫芦的甜，挡不住一八九八年的苦。"})
+]);
+node("q2_cuo",1,"松二爷","另一家茶馆",
+ "常四爷和松二爷走了三条街，进了另一家茶馆。墙上一样贴着“莫谈国事”，角落里一样有人在谈买卖。",[
+ c("坐下喝茶。","伙计端上茶：“二位爷，裕泰那边可热闹，说是有人要卖闺女。”常四爷放下了茶碗，起身出了门。","q3_cuo"),
+ c("“哪儿都一样，回去吧。”","两人提着鸟笼，又走回了裕泰。","q2_kecha"),
+ c("发现鸟食落在裕泰了，非要回去拿。","“我的鸟儿不能饿着！”——两人折回裕泰。","q2_kecha",{x:1,pull:"走了三条街，又回到原地。这就是他们的一辈子。"})
+]);
+node("q2_hun",1,"王利发","混战",
+ "茶碗碎了一地，二德子的人围了上来，茶馆里乱成了一锅粥。",[
+ c("抄起算盘挡在中间：“别砸我的家具！”","算盘被打飞，珠子滚了一地，场面更乱了。","q3_luan"),
+ c("扯着嗓子大喊：“巡警来啦！”","打手们一哄而散。可门口，真的出现了两个穿灰大褂的人。","q3_xu"),
+ c("钻进柜台，拿绳子把自己绑上，装成受害者。","打完了，掌柜的被捆着躺在地上。两个穿灰大褂的人皱着眉走了过来。","q3_bang",{x:1,pull:"把自己绑起来，也躲不开要来盘问的人。"}),
+ c("抄起扫帚加入战团，专打二德子的屁股。","二德子捂着屁股狼狈跳开，回头狠狠记住了王利发。","q3_luan",{x:1})
+]);
+node("q2_xi",1,"二德子","唱戏",
+ "常四爷一段《铡美案》唱完，满堂叫好。二德子举着拳头，下不来台。",[
+ c("跟着接唱一句，假装大家都是票友。","两人一唱一和，茶客鼓掌，二德子竟然还有点得意。","q2_kecha",{x:1}),
+ c("恼羞成怒，一脚踢翻桌子。","桌子翻了，茶客们四散，打手们冲上来。","q2_hun"),
+ c("往地上扔几个铜板：“唱得好！赏！”","二德子借坡下驴，坐回去喝茶。茶馆又热闹起来。","q2_kecha"),
+ c("“包龙图？你在骂谁是陈世美？”","二德子这一嗓子，让角落里两个穿灰大褂的人抬起了头。","q3_ji")
+]);
+node("q2_niao",1,"松二爷","鸟笼被抢",
+ "二德子提着松二爷的黄鸟走了。松二爷坐在那儿，像丢了魂。",[
+ c("抱着空笼子哭起来。","王利发赶紧给他续茶。常四爷摇摇头：“为只鸟儿……”","q2_kecha"),
+ c("追出去：“还我的鸟儿！”","松二爷追进胡同，常四爷不放心，也跟了出去。","q3_hutong"),
+ c("去给马五爷作揖求情。","马五爷一个眼神，二德子乖乖把鸟笼送了回来。松二爷千恩万谢。","q2_kecha"),
+ c("对着空笼子学鸟叫，学得一模一样。","满堂茶客都惊呆了。刘麻子凑过来：“松二爷，您这手艺能卖钱！”","q3_niaojiao",{x:1,pull:"人学会了鸟叫，鸟却飞不出这个世道。"})
+]);
+node("q2_bei",1,"二德子","炖牛肉",
+ "常四爷要请二德子吃炖牛肉。二德子乐了，把脚翘到桌上。",[
+ c("真吃，吃得满嘴流油。","吃完一抹嘴，二德子心满意足地走了。常四爷看着空盘子，叹了口气。","q2_kecha"),
+ c("“谁稀罕你的牛肉！”","二德子一挥手把盘子扫到地上，骂骂咧咧坐回去。","q2_kecha"),
+ c("“光请吃不够，给爷磕一个！”","常四爷的脸刷地沉下来：“我是旗人，只给皇上磕头！”——一拳打了过去。","q2_hun"),
+ c("“牛肉配茶？你们这儿有酒没有？”","王利发：“小号只卖茶，不卖酒。”二德子嫌没劲，自己走了。","q2_kecha",{x:1})
+]);
+node("q2_wang",1,"王利发","套近乎",
+ "二德子乐呵呵来到柜台：“王掌柜，听说您夸我是好汉？”王利发心里把常四爷骂了一百遍。",[
+ c("“好说好说，您本来就是好汉！”","一通马屁，二德子飘飘然。风波平息了。","q2_kecha"),
+ c("“哪儿的话，常四爷骗您呢！”","二德子转身就去找常四爷。“砰”——第一个碗碎了。","q2_hun"),
+ c("“二爷，您以后就在我这儿当个照应吧！”","二德子一拍胸脯：“从今儿起，裕泰我罩着！”","q3_baoan",{x:1}),
+ c("“您是好汉，那边那位刘爷也是好汉，您二位聊聊？”","王利发把二德子引到角落。刘麻子正和康六谈着价。","q3_kang")
+]);
+node("q2_mao",1,"宋恩子","谭嗣同的亲戚",
+ "宋恩子和吴祥子踱过来，打量着常四爷手里那张纸。纸上其实是半张当票。",[
+ c("掏出小本子，一笔一画地记：“常四爷，正红旗……”","常四爷笑不出来了。宋恩子合上本子回到角落，眼睛却没离开过他。","q3_ji"),
+ c("“哪个谭嗣同？菜市口那个？”","满堂鸦雀无声。常四爷把纸攥成了一团。","q3_ji"),
+ c("笑而不语，拍拍常四爷的肩，回座继续喝茶。","这一笑，比骂人还吓人。","q2_kecha")
+]);
+node("q2_sao",1,"王利发","卖扫帚",
+ "马五爷要买王利发的扫帚。全茶馆的人都在等王掌柜开价。",[
+ c("“五两银子！”","马五爷真掏出了五两。王利发捧着银子手直哆嗦——这是今天唯一的好买卖。","q2_kecha",{x:1}),
+ c("“您拿去，算孝敬您的。”","马五爷拎着扫帚走了。二德子没了笑料，也没了兴致。","q2_kecha"),
+ c("“这是祖传的扫帚，不卖！”","“祖传的扫帚？”满堂大笑。王掌柜面红耳赤，风波倒就这么过去了。","q2_kecha",{x:1}),
+ c("“扫帚不卖，您赏一句洋话就行。”","马五爷慢慢站了起来——","q2_ying",{x:1})
+]);
+node("q2_ying",1,"二德子","洋话",
+ "“Get out!”在茶馆里回荡。二德子张着嘴，不知该怎么接。",[
+ c("硬着头皮回一句：“三……三克油！”","茶客们笑得前仰后合。二德子臊得满脸通红，溜到一边去了。","q2_kecha",{x:1}),
+ c("扑通跪下：“马五爷，小的知错！”","马五爷挥挥手。二德子爬起来，再不敢出声。","q2_kecha"),
+ c("跑出去找人翻译。","二德子一去不回。茶馆总算安静了。","q2_kecha",{x:1}),
+ c("“洋话？我跟洋人干去！”说着冲出了门。","他真冲出去了——跑了三条胡同才想起来，自己一个洋人也不认识。","q2_kecha",{x:1,pull:"喊着“跟洋人干去”的人，转身就回来喝茶了。"})
+]);
+
+/* ---------- 第三层：交易 ---------- */
+node("q3_cuo",2,"常四爷","街上",
+ "常四爷一个人走在街上。天阴下来，远处有人在传：谭嗣同他们六个人，前些日子在菜市口问斩了。",[
+ c("下雨了，回茶馆避雨。","躲雨躲回了裕泰。刚坐下，就看见刘麻子在角落里跟一个乡下人谈价钱。","q3_kang"),
+ c("去菜市口看看。","人早散了，地上只剩一片洗不净的颜色。常四爷站了很久，转身回了茶馆。","q4_qin"),
+ c("在街角遇见一个哭着的乡下人。","是康六。“大爷，我要卖闺女……十两银子……”常四爷跟着他回到了裕泰。","q3_help"),
+ c("干脆回家睡觉。","可松二爷派小伙计找上门来：“四爷，您落了东西在茶馆！”——只好回去。","q2_kecha",{x:1,pull:"想躲开时代？时代会派人来请你。"})
+]);
+node("q3_hutong",2,"常四爷","胡同",
+ "胡同又窄又长。常四爷七拐八绕，身后的脚步声越来越近——听着不像是二德子的。",[
+ c("回头看。","两个穿灰大褂的。宋恩子和吴祥子跟了他一路：“四爷，回茶馆喝碗茶？我们请。”","q3_ji"),
+ c("钻进茶馆后门。","从后门溜回了裕泰。脚步声在门外停住了。","q2_kecha"),
+ c("拐出胡同口，撞见刘麻子拽着一个乡下人。","刘麻子拽着的是康六：“走走走，去裕泰谈，那儿说话方便。”","q3_kang"),
+ c("翻墙！","墙那边是……裕泰的后院。王利发正在晾抹布，吓了一跳。","q2_kecha",{x:1,pull:"北京城再大，绕来绕去，都在这一间茶馆里。"})
+]);
+node("q3_luan",2,"马五爷","乱局",
+ "算盘珠子滚了一地，桌椅东倒西歪。马五爷把茶碗一放。",[
+ c("“都住手！”","一句话，满屋子的人都停了。二德子低头请安：“马五爷，我眼拙……”","q2_kecha"),
+ c("起身就走，不管闲事。","马五爷一走，没人镇得住了。二德子揪住常四爷的领子大骂——门口两个穿灰大褂的人看得清清楚楚。","q3_ji"),
+ c("用洋文骂了一句。","全场愣住，二德子撒腿就跑。","q2_kecha",{x:1})
+]);
+node("q3_xu",2,"宋恩子","真来了",
+ "“巡警来啦”刚喊出口，门口真来了两个人：宋恩子和吴祥子——专门“侦缉”谭嗣同余党的。",[
+ c("“谁喊的？”顺手在本子上记一笔。","“刚才是谁砸的碗？”王利发不敢说，二德子的手指已经指向了常四爷。","q3_ji"),
+ c("坐下喝茶，喝完不给钱。","王利发陪着笑：“二位爷，茶钱算我的。”——这是老规矩了。","q2_kecha"),
+ c("问王利发：“刚才谁在闹？”","王利发：“没人闹，没人闹！莫谈国事，莫谈国事！”宋恩子笑笑，眼睛扫向常四爷。","q3_ji")
+]);
+node("q3_bang",2,"王利发","自缚",
+ "宋恩子蹲下来，看着被绳子捆着的王掌柜：“谁绑的你？”",[
+ c("“是……是常四爷！”","常四爷瞪大了眼。宋恩子慢悠悠地记了一笔。王利发事后悔得直扇自己嘴巴。","q3_ji"),
+ c("“是洋人绑的！”","宋恩子哈哈大笑：“洋人？洋人来了你还能活着？”给他松了绑，坐下喝茶。","q2_kecha",{x:1}),
+ c("“没人绑，我这是……练功。”","“练什么功？义和……”宋恩子把后半句咽了回去，眯着眼看他。王利发冷汗直流。","q2_kecha",{x:1})
+]);
+node("q3_baoan",2,"二德子","二德子坐镇",
+ "二德子当上了裕泰的“照应”，背着手在茶馆里巡视。",[
+ c("挨桌收“茶水平安钱”。","茶客们怨声载道。王利发后悔不迭：请神容易送神难。","q2_kecha"),
+ c("去赶刘麻子：“在这儿谈买卖，问过我没有？”","刘麻子塞给他一块银元。二德子揣进兜里，扭头走了。买卖照谈。","q3_kang"),
+ c("盯上常四爷：“就你刚才不服？”","二德子大声嚷嚷常四爷“不服大清”——角落里两个穿灰大褂的人放下了茶碗。","q3_ji")
+]);
+node("q3_ji",2,"常四爷","被盯上了",
+ "宋恩子和吴祥子坐在角落，一壶茶喝了半天，眼睛一直跟着常四爷。",[
+ c("装没事人，继续喝茶。","常四爷端茶碗的手有点抖。他把目光移开——正看见刘麻子在跟康六谈价。","q3_kang"),
+ c("主动过去请他们喝茶：“二位辛苦。”","宋恩子笑纳了：“四爷是明白人。”——明白人，也是要被记住的。","q4_qin"),
+ c("走过去问：“二位看什么呢？”","“看您的鸟儿。”吴祥子皮笑肉不笑。常四爷碰了个软钉子，坐回原处，正对着刘麻子和康六。","q3_kang"),
+ c("把那张“谭嗣同亲戚”的纸塞进嘴里吞了。","“吞了？”宋恩子乐了，“吞了，也记在本子上了。”","q4_qin",{x:1,req:"q2_mao"})
+]);
+node("q3_biao",2,"松二爷","洋表",
+ "刘麻子把洋表在松二爷眼前晃：“五两银子！您瞧这玩意儿，滴答滴答，多带劲！”",[
+ c("买下，爱不释手。","五两银子进了刘麻子的口袋。松二爷把表贴在耳边听了又听。","q4_qin"),
+ c("嫌贵，砍到三两。","刘麻子咬咬牙：“三两，就您！”松二爷还在犹豫，刘麻子已经转身回到康六身边了。","q3_kang"),
+ c("“我拿鸟儿换！”","刘麻子：“鸟儿？我要鸟儿干嘛，我卖的是人……”他赶紧闭了嘴。","q3_kang",{x:1}),
+ c("把表摔在地上：“洋人的破烂！”","洋表碎了一地。刘麻子怒目圆睁——门口，秦二爷正好进来。","q4_qin",{x:1,pull:"摔得碎一块洋表，摔不碎这个洋货横行的世道。"})
+]);
+node("q3_kang",2,"康六","十两银子",
+ "刘麻子把一张契书推到康六面前：“十两银子，你闺女去伺候宫里的大总管，吃香的喝辣的。”康六的手在发抖。他的女儿康顺子，才十五岁。",[
+ c("在契书上按了手印。","按下去的那一刻，康六哭出了声。刘麻子收起契书：“等着吧，今儿就有人来领。”","q7e"),
+ c("跪下：“再加二两吧，我闺女……”","刘麻子一脚踢开他：“十两，爱卖不卖！”交易暂时僵住了。","q4_qin"),
+ c("一把抢过契书，塞进嘴里嚼了吞下！","刘麻子一巴掌扇过去——可契书确实没了。","q3_tun",{x:1,pull:"契书能吞得下，饥荒吞不下。"}),
+ c("呆坐着，一言不发。","刘麻子等得不耐烦，拿起他的手指往印泥里一按。","q7e")
+]);
+node("q3_tun",2,"刘麻子","契书没了",
+ "康六嘴里嚼着纸，眼泪直流。刘麻子气得发抖。",[
+ c("再写一张：“你吞一张我写一张！”","刘麻子又写了一张，摁着康六的手按了印。","q7e"),
+ c("揪着康六去找宋恩子评理。","宋恩子摆摆手：“卖儿卖女，是你们自家的事。”——在这个时代，这确实没人管。","q4_qin"),
+ c("冷笑：“契书吃了，饿肚子的还是你。”","这句话比巴掌还疼。康六不再挣扎了。","q4_qin")
+]);
+node("q3_niaojiao",2,"刘麻子","鸟叫",
+ "满堂茶客都在看松二爷。刘麻子眼珠一转——人多，好做买卖。",[
+ c("凑上去推销洋表。","“松二爷，鸟儿叫得好，再配块洋表才体面！”","q3_biao"),
+ c("“嘘——”拉着康六去更偏的角落。","角落更偏了，声音更小了，买卖也更脏了。","q3_kang"),
+ c("出价买鸟。","“这鸟儿我出三两！”松二爷：“鸟儿是我的命，不卖！”刘麻子撇撇嘴：“鸟儿不卖，有人卖闺女。”","q3_kang",{x:1})
+]);
+node("q3_zhuan",2,"常四爷","鸟笼在手",
+ "常四爷提着松二爷的鸟笼，黄鸟在笼里蹦来蹦去。不远处，康六对着刘麻子抹眼泪。",[
+ c("专心逗鸟，不管闲事。","鸟儿叫得欢。那边的哭声，被鸟叫盖住了。","q3_kang"),
+ c("把鸟笼挂起来，走过去问康六怎么回事。","“大爷，我要卖闺女……”常四爷的拳头攥紧了。","q3_help"),
+ c("打开笼门，把鸟放了。","黄鸟扑棱棱飞出去，在茶馆里绕了一圈——落在了宋恩子的帽子上。","q3_ji",{x:1,pull:"鸟儿出了笼，飞来飞去，还是在这间屋子里。"})
+]);
+node("q3_help",2,"常四爷","管闲事",
+ "常四爷站到了康六和刘麻子中间。刘麻子满脸堆笑：“四爷，这不关您的事。”",[
+ c("掏出身上所有的钱：“人我买了，让她回家！”","一数——三两二钱。刘麻子笑了：“四爷，十两。”常四爷的手僵在半空。","q4_qin"),
+ c("指着刘麻子骂：“你这是造孽！”","刘麻子不恼：“四爷，我不卖，他们一家就得饿死。您说谁造孽？”常四爷答不上来。","q4_qin"),
+ c("去找王掌柜主持公道。","王利发连连摆手：“四爷，莫谈国事，也莫管人家的家事……”","q4_qin")
+]);
+
+/* ---------- 康顺子（提前） ---------- */
+const PANG_CHOICES = next => [
+ c("扑过去哀求：“老爷，求您……”","庞太监的家丁一把推开康六。康顺子被扶上了轿子。",next),
+ c("转过身去，不敢看。","康六背对着女儿。轿帘放下了。",next),
+ c("抄起王掌柜的剪刀冲上去。","被家丁按倒在地，剪刀掉在地上。康顺子哭喊着被抬走了。",next),
+ c("假装认了，趁人不备猛推庞太监一把。","庞太监摔了个趔趄，家丁们一拥而上。轿子还是抬走了。",next,{x:1,pull:"推得倒一个太监，推不倒买卖人口的世道。"}),
+ c("嘶喊：“契书我吃了！不作数！”","刘麻子不慌不忙，从怀里掏出第二张，晃了晃。",next,{req:"q3_tun"})
+];
+node("q7e",2,"康六","轿子来了",
+ "没过多久，门口一阵骚动——庞太监到了，身后跟着家丁。刘麻子满脸堆笑迎上去：“老爷，人给您找好了。”康顺子被带进来，吓得说不出话。",
+ PANG_CHOICES("q4s"));
+
+/* ---------- 秦二爷 ---------- */
+node("q4_qin",3,"秦仲义","秦二爷",
+ "门帘一挑，房东秦仲义进来了——年轻、阔气、满脑子新思想。王利发赶紧迎上去：“秦二爷！”",[
+ c("“王掌柜，房租得涨了。我这是为了救国。”","王利发苦着脸：“二爷，您是房东，可我也是这儿的老人儿……”","q5"),
+ c("“这茶馆太旧，我打算把房子收回来，开工厂。”","王利发哀求了半天。秦二爷只说：“我得干点有用的事。”","q5"),
+ c("看见常四爷：“四爷，你愿意跟我干实业吗？”","常四爷摇头：“我是旗人，吃钱粮的。”秦二爷叹气：“钱粮？大清国还能给你吃几年？”","q5"),
+ c("站上板凳对全场演讲：“实业救国！谁出钱？”","茶客们端着茶碗悄悄散开。宋恩子的本子又翻了一页。","q5",{x:1,pull:"满堂的人都听见了，满堂的人都假装没听见。"}),
+ c("“王掌柜，听说你的扫帚卖了五两？比我开工厂还赚。”","王利发哭笑不得。","q5",{x:1,req:"q2_sao"}),
+ c("瞥见松二爷的洋表：“洋货！中国人要用国货！”","松二爷赶紧把表揣进怀里。","q5",{req:"q3_biao"})
+]);
+node("q4s",3,"秦仲义","秦二爷",
+ "秦仲义进门时，正撞见康六瘫坐在门口。轿子刚刚走远。“王掌柜，这是怎么了？”",[
+ c("听完，冷冷一句：“等我的工厂开起来，就没人卖闺女了。”","王利发不敢接话。康六还在哭。","q5s"),
+ c("绕开康六，直接谈房租：“涨一倍。”","王利发苦着脸答应着。门外的哭声，没人再提。","q5s"),
+ c("掏出一块银元扔给康六。","康六捧着银元，不知该谢还是该哭。一块银元，买不回一个闺女。","q5s"),
+ c("对全场大声说：“看见没有！这就是不办实业的下场！”","茶客们低头喝茶。这一句，也进了宋恩子的小本子。","q5s",{x:1})
+]);
+
+/* ---------- 乡妇 ---------- */
+const XIANGFU = next => [
+ c("（原著）“轰出去！”","王利发把乡妇和孩子推了出去。常四爷望着门口，半天没说话。",next),
+ c("掏出钱给她。","乡妇跪下磕头，抱着孩子走了。秦二爷摇头：“治标不治本。”",next),
+ c("对王利发说：“给她们两碗烂肉面，记我账上。”","常四爷也掏了钱：“我也添一碗。”——这一刻，两个人难得想到了一块。",next),
+ c("“等我的工厂开了，叫她来做工。”","乡妇抱着孩子：“等您的工厂？孩子今儿就要饿死了。”她走了。",next)
+];
+node("q5",4,"秦仲义","乡妇",
+ "一个衣衫破烂的乡妇领着个小姑娘走进来，小姑娘头上插着一根草标。“谁要这个孩子？二两银子……”小姑娘饿得站都站不稳。",XIANGFU("q6"));
+node("q5s",4,"秦仲义","又一个",
+ "康顺子刚被抬走，又一个衣衫破烂的乡妇领着个小姑娘走进来，小姑娘头上插着一根草标。“谁要这个孩子？二两银子……”",XIANGFU("q6s"));
+
+/* ---------- 一句真话 ---------- */
+const SIGH = next => [
+ c("（原著）“大清国要完！”","这一句话，像一块石头扔进了水里。宋恩子和吴祥子慢慢站了起来。",next),
+ c("“这世道，人还不如鸟儿！”","松二爷抱紧了鸟笼。角落里，灰大褂站起来了。",next),
+ c("“谭嗣同是条汉子。”","话音没落，宋恩子已经站在了他面前。",next),
+ c("忽然高声背起《岳阳楼记》：“先天下之忧而忧——”","茶客们莫名其妙。宋恩子却听得很认真：“忧什么？忧大清？”",next,{x:1,pull:"背古文也没用——他们要的不是你说了什么，是你这个人。"}),
+ c("再唱一句：“铡美案，铡的是负心的人！”","满堂寂静。宋恩子：“你要铡谁？”",next,{x:1,req:"q2_xi"}),
+ c("“都卖儿卖女了，这大清国还算什么！”","这一句，说出了满屋子人心里的话——也写进了宋恩子的本子。",next,{req:"q3_help"})
+];
+node("q6",5,"常四爷","一句真话",
+ "乡妇走了。常四爷望着门外，终于忍不住了。茶馆里一下子安静下来。",SIGH("q8"));
+node("q6s",5,"常四爷","一句真话",
+ "康顺子的哭声好像还在门口。常四爷望着门外，终于忍不住了。茶馆里一下子安静下来。",SIGH("q8s"));
+
+/* ---------- 锁人 ---------- */
+const ARREST = next => [
+ c("（原著）“我爱大清国，怕它完了！”","“你爱不爱，跟我们没关系。”铁链“哗啦”一声。",next),
+ c("挣扎：“我犯了哪条王法？”","“谭嗣同犯了哪条王法？”——被按倒，锁走。",next),
+ c("仰天大笑。","笑声在茶馆里回荡，一直响到门外。",next),
+ c("回头对王利发：“王掌柜，照顾好茶馆。”","王利发低着头，不敢应声。常四爷从容地走了出去。",next),
+ c("“我真是谭嗣同的亲戚！”","“那正好，”宋恩子笑了，“省得我们找了。”",next,{x:1,req:"q2_mao"}),
+ c("把鸟笼塞给王利发：“替松二爷喂鸟。”","鸟笼留在了柜台上。它的主人回不来了。",next,{req:"q3_zhuan"}),
+ c("（松二爷）掏出洋表：“这个……能换条路走吗？”","宋恩子把表揣进怀里。铁链没有松。",next,{req:"q3_biao"})
+];
+node("q8",5,"常四爷","锁人",
+ "宋恩子掏出铁链：“走吧，四爷。还有你，松二爷。”吴祥子补了一句：“你们说的话，我们都听见了。”",ARREST("q7"));
+node("q8s",5,"常四爷","锁人",
+ "宋恩子掏出铁链：“走吧，四爷。还有你，松二爷。”吴祥子补了一句：“你们说的话，我们都听见了。”",ARREST("q9"));
+
+/* ---------- 庞太监（正常时序） ---------- */
+node("q7",5,"康六","庞太监",
+ "常四爷刚被带走，门口又一阵骚动——庞太监到了。不管之前发生过什么，刘麻子到底还是让康六按上了手印。“老爷，人给您找好了。”康顺子被带了进来，吓得说不出话。",
+ PANG_CHOICES("q9"));
+
+/* ---------- 终局 ---------- */
+node("q9",6,"全班","最后一句",
+ "茶馆里只剩下零零散散的人。墙上，“莫谈国事”。角落里，两个茶客还在下棋。在棋客喊出那一句之前——",[
+ c("什么也不说，静静听棋客喊。","棋子举起来了。","END"),
+ c("让王利发说一句。","王利发望着空了一半的茶馆：“……今儿个，可真热闹啊。”","END"),
+ c("让秦仲义说一句。","秦仲义：“等着瞧吧，我的工厂一开，什么都会变的。”","END"),
+ c("熄灯，只留声音。","黑暗里，只听得见棋子落下的声音。","END"),
+ c("让二德子说一句。","二德子把手一背：“散了散了，都回家吧。”","END",{req:"q3_baoan"}),
+ c("让马五爷用洋文说一句。","“Good bye.”没人听懂，也没人在意。","END",{req:"q2_ying"}),
+ c("让松二爷的空鸟笼说一句。","鸟笼挂在柜台上，轻轻晃着，一声不响。","END",{req:"q2_niao"})
+]);
+
+/* =========================================================
+   路线统计（剧情是有向无环图；隐藏选项依赖经过的节点）
+   ========================================================= */
+const REQS = [...new Set(Object.values(N).flatMap(n=>n.choices.map(ch=>ch.req).filter(Boolean)))];
+const BIT = Object.fromEntries(REQS.map((r,i)=>[r,1<<i]));
+const memo = new Map();
+function countPaths(id,mask){
+  if(id==="END") return 1;
+  const m = mask | (BIT[id]||0), key = id+"|"+m;
+  if(memo.has(key)) return memo.get(key);
+  let s=0; for(const ch of N[id].choices){ if(!ch.req || (m & BIT[ch.req])) s+=countPaths(ch.n,m); }
+  memo.set(key,s); return s;
+}
+const TOTAL_ROUTES = countPaths("q0",0);
+const TOTAL_NODES = Object.keys(N).length;
+
+/* 自检：每条路线都必须经过“锁人”和“康顺子被带走” */
+function validate(){
+  const errs=[]; let checked=0;
+  (function walk(id,vis,arrest,sold){
+    if(id==="END"){ checked++; if(!arrest||!sold) errs.push([...vis].join(">")); return; }
+    if(!N[id]){ errs.push("missing "+id); return; }
+    if(vis.has(id)){ errs.push("cycle "+id); return; }
+    const v=new Set(vis); v.add(id);
+    const a=arrest||id==="q8"||id==="q8s", s=sold||id==="q7"||id==="q7e";
+    for(const ch of N[id].choices) if(!ch.req||v.has(ch.req)) { if(errs.length<5) walk(ch.n,v,a,s); }
+  })("q0",new Set(),false,false);
+  return {errs,checked};
+}
+window.__validate = validate;
+
+/* =========================================================
+   状态
+   ========================================================= */
+const PULLS=["荒唐归荒唐，时代的车轮没有停一下。","茶客们笑完了，日子还得照旧过。","这一出闹完，裕泰还是那个裕泰，大清还是那个大清。","笑声停了，墙上的“莫谈国事”还在。"];
+const LETTERS="ABCDEFG";
+let S = {path:[], votes:[]};
+let pending = null; // {choice, ci, votes}
+const $ = id => document.getElementById(id);
+const save = () => { try{ localStorage.setItem("chaguan-vote", JSON.stringify(S)); }catch(e){} };
+const load = () => { try{ return JSON.parse(localStorage.getItem("chaguan-vote")); }catch(e){ return null; } };
+
+function curId(){ return S.path.length ? N[S.path.at(-1).id].choices[S.path.at(-1).ci].n : "q0"; }
+function visited(){ return new Set(S.path.map(p=>p.id)); }
+function visibleChoices(id){
+  const v=visited();
+  return N[id].choices.map((ch,ci)=>({ch,ci})).filter(o=>!o.ch.req||v.has(o.ch.req));
+}
+
+/* =========================================================
+   渲染
+   ========================================================= */
+function render(){
+  const id=curId(), n=N[id];
+  const opts=visibleChoices(id);
+  if(S.votes.length!==opts.length) S.votes=opts.map(()=>0);
+  $("phases").innerHTML=PHASES.map((p,i)=>`<div class="ph ${i<n.phase?"done":i===n.phase?"now":""}">${p}</div>`).join("");
+  $("stepno").textContent=`第 ${S.path.length+1} 题 · ${PHASES[n.phase]}`;
+  $("title").textContent=n.title;
+  $("who").textContent=n.who;
+  const col=CHAR[n.who]||"#ccc";
+  $("ava").textContent=n.who==="全班"?"众":n.who[0];
+  $("ava").style.background=col; $("ava").style.color=col;
+  $("ava").style.cssText+=`;color:#1b120b;box-shadow:0 0 0 3px var(--bg),0 0 0 5px ${col}`;
+  $("sceneText").textContent=n.scene;
+  const last=S.path.slice(-2).map(p=>{const ch=N[p.id].choices[p.ci];return `<b>${N[p.id].who}</b>：${ch.t}`;});
+  $("trail").innerHTML=last.length?"刚才 —— "+last.join("　→　"):"一切还没有开始。";
+  $("opts").innerHTML=opts.map((o,i)=>`
+    <div class="opt" data-i="${i}">
+      <div class="k">${LETTERS[i]}</div>
+      ${o.ch.req?`<div><span class="secret">隐藏选项 · 只在你们这条路线出现</span></div>`:""}
+      <div class="t">${o.ch.t}</div>
+      <div class="row">
+        <button class="tb" data-a="-" aria-label="减一票">−</button>
+        <span class="n">${S.votes[i]}</span>
+        <button class="tb" data-a="+" aria-label="加一票">＋</button>
+        <button class="pick">直接选定</button>
+      </div>
+      <div class="meter"></div>
+    </div>`).join("");
+  updateVotes();
+  $("btnUndo").disabled=!S.path.length;
+}
+function updateVotes(tieIdx){
+  const tot=S.votes.reduce((a,b)=>a+b,0), mx=Math.max(...S.votes);
+  document.querySelectorAll(".opt").forEach((el,i)=>{
+    el.querySelector(".n").textContent=S.votes[i];
+    el.querySelector(".meter").style.width=tot?(S.votes[i]/tot*100)+"%":"0";
+    el.classList.toggle("lead",mx>0&&S.votes[i]===mx);
+    el.classList.toggle("tie",!!(tieIdx&&tieIdx.includes(i)));
+  });
+  $("total").textContent=tot?`共 ${tot} 票`:"";
+  if(!tieIdx) $("btnFate").classList.add("hidden");
+}
+function vote(i,d){
+  if(i>=S.votes.length) return;
+  S.votes[i]=Math.max(0,S.votes[i]+d); updateVotes(); save();
+  const el=document.querySelectorAll(".opt")[i]; if(el){el.classList.add("bump");setTimeout(()=>el.classList.remove("bump"),150);}
+}
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.remove("hidden"); t.style.opacity=1; clearTimeout(toast.h); toast.h=setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.classList.add("hidden"),300)},2600); }
+
+function reveal(){
+  const mx=Math.max(...S.votes);
+  if(mx===0){ toast("还没有人投票——先举手计票，或点某个选项的「直接选定」"); return; }
+  const tied=S.votes.map((v,i)=>v===mx?i:-1).filter(i=>i>=0);
+  if(tied.length>1){ updateVotes(tied); $("btnFate").classList.remove("hidden"); toast(`平票！${tied.map(i=>LETTERS[i]).join(" 和 ")} 一样多。再加一票，或者让时代来选。`); return; }
+  choose(tied[0]);
+}
+function fate(){
+  const mx=Math.max(...S.votes); const tied=S.votes.map((v,i)=>v===mx?i:-1).filter(i=>i>=0);
+  let k=0; const spins=12+Math.floor(Math.random()*tied.length*3);
+  const els=document.querySelectorAll(".opt");
+  (function spin(){
+    els.forEach(e=>e.classList.remove("tie"));
+    els[tied[k%tied.length]].classList.add("tie");
+    if(k++<spins) setTimeout(spin,60+k*12); else choose(tied[(k-1)%tied.length]);
+  })();
+}
+function choose(i){
+  stopTimer();
+  const id=curId(), o=visibleChoices(id)[i];
+  pending={id,ci:o.ci,vi:i,votes:S.votes.slice()};
+  const n=N[id], ch=o.ch;
+  $("rWho").textContent=`${n.who} 的选择`;
+  $("rChoice").innerHTML=`<span class="k">${LETTERS[i]}</span>${ch.t}`;
+  $("rRes").textContent=ch.r;
+  const pull=ch.x?(ch.pull||PULLS[S.path.length%PULLS.length]):"";
+  $("rPull").textContent=pull; $("rPull").classList.toggle("hidden",!pull);
+  const tot=S.votes.reduce((a,b)=>a+b,0);
+  $("rVotes").innerHTML=tot?S.votes.map((v,j)=>`<span class="${j===i?"win":""}">${LETTERS[j]}：${v} 票</span>`).join(""):"<span>老师直接选定</span>";
+  $("rTo").textContent=ch.n==="END"?"→ 下一幕：终局":`→ 故事转向：「${N[ch.n].title}」`;
+  $("rNext").textContent=ch.n==="END"?"走向终局 →":"下一题 →";
+  $("result").classList.remove("hidden");
+  $("rNext").focus();
+}
+function commit(){
+  if(!pending) return;
+  S.path.push({id:pending.id,ci:pending.ci,votes:pending.votes,vi:pending.vi});
+  const next=N[pending.id].choices[pending.ci].n;
+  pending=null; S.votes=[]; save();
+  $("result").classList.add("hidden");
+  if(next==="END") ending(); else { render(); window.scrollTo({top:0,behavior:"smooth"}); }
+}
+function undo(){
+  if(!S.path.length) return;
+  const p=S.path.pop(); S.votes=p.votes||[]; save(); render(); toast("已回退一步");
+}
+
+/* ---------- 计时器 ---------- */
+let tmr=null, tLeft=0; const TSEC=20;
+function startTimer(){
+  if(tmr){ stopTimer(); return; }
+  tLeft=TSEC; $("btnTimer").textContent="停止计时"; tick();
+  tmr=setInterval(()=>{ tLeft--; tick(); if(tLeft<=0){ stopTimer(); toast("时间到！手放下——数票"); } },1000);
+}
+function tick(){ $("ringNum").textContent=tLeft; $("ringArc").style.strokeDashoffset=157*(1-tLeft/TSEC); $("ringArc").style.stroke=tLeft<=5?"#cf3b2f":"#e0ad4c"; }
+function stopTimer(){ clearInterval(tmr); tmr=null; $("btnTimer").textContent="举手计时"; tLeft=TSEC; tick(); }
+
+/* =========================================================
+   结局
+   ========================================================= */
+let endTimers=[];
+function ending(){
+  $("game").classList.add("hidden");
+  const E=$("ending"); E.classList.remove("hidden"); E.scrollTop=0;
+  ["clack","doneLine"].forEach(i=>$(i).classList.remove("on")); $("epi").classList.remove("on");
+  $("blackout").classList.remove("hidden"); $("btnSkip").classList.remove("hidden");
+  buildRecap();
+  endTimers=[
+    setTimeout(()=>{ $("clack").classList.add("on"); thunk(); },900),
+    setTimeout(()=>$("doneLine").classList.add("on"),2400),
+    setTimeout(showEpi,5200)
+  ];
+}
+function showEpi(){ endTimers.forEach(clearTimeout); $("clack").classList.add("on"); $("doneLine").classList.add("on"); $("epi").classList.add("on"); $("btnSkip").classList.add("hidden"); }
+function thunk(){ // 棋子落盘的一声
+  try{ const a=new (window.AudioContext||window.webkitAudioContext)(); const o=a.createOscillator(), g=a.createGain();
+    o.type="triangle"; o.frequency.setValueAtTime(180,a.currentTime); o.frequency.exponentialRampToValueAtTime(60,a.currentTime+.25);
+    g.gain.setValueAtTime(.6,a.currentTime); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.4);
+    o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+.45); }catch(e){}
+}
+function routeCode(){ return S.path.map(p=>LETTERS[p.vi??0]).join(""); }
+function buildRecap(){
+  const absurd=S.path.filter(p=>N[p.id].choices[p.ci].x).length;
+  const secret=S.path.filter(p=>N[p.id].choices[p.ci].req).length;
+  const orig=S.path.filter(p=>N[p.id].choices[p.ci].t.startsWith("（原著）")).length;
+  const votes=S.path.reduce((a,p)=>a+(p.votes||[]).reduce((x,y)=>x+y,0),0);
+  const early=S.path.some(p=>p.id==="q7e");
+  $("stats").innerHTML=[
+    [S.path.length,"道题走到终点"],[absurd,"次荒唐的选择——全部被时代拉了回来"],[orig,"次和原著一模一样"],
+    [secret,"个只属于你们这条路的隐藏选项"],[votes,"张举起的手"],
+    [TOTAL_ROUTES.toLocaleString(),"条不同的路线，同一个结局"]
+  ].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("")
+  + `<div style="grid-column:1/-1"><span>路线编号</span><b style="font-size:26px;letter-spacing:.15em;word-break:break-all">${routeCode()}</b><span>${early?"在你们这条路上，康顺子在秦二爷进门之前就被带走了。":"在你们这条路上，康顺子是在常四爷被锁走之后被带走的。"}</span></div>`;
+  $("route").innerHTML=S.path.map(p=>{
+    const n=N[p.id], ch=n.choices[p.ci];
+    const tot=(p.votes||[]).reduce((a,b)=>a+b,0);
+    const pull=ch.x?(ch.pull||""):"";
+    return `<li><span class="w">【${n.title}】${n.who}：</span>${ch.t}${ch.x?'<span class="x">荒唐</span>':""}${ch.req?'<span class="x" style="color:var(--jade);border-color:var(--jade)">隐藏</span>':""}
+      <br>→ ${ch.r}${tot?` <span style="color:var(--faint)">（${(p.votes||[]).join(" : ")}）</span>`:""}${pull?`<span class="p">${pull}</span>`:""}</li>`;
+  }).join("") + `<li><span class="w">【终局】</span>棋客：“将！你完啦！”</li>`;
+}
+function copyRoute(){
+  const txt=["《茶馆》全班投票 · 路线 "+routeCode(),...S.path.map((p,i)=>{const n=N[p.id],ch=n.choices[p.ci];return `${i+1}. ${n.who}：${ch.t} → ${ch.r}`;}),"终局：将！你完啦！"].join("\n");
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("已复制本局路线"),()=>{prompt("复制下面的文字：",txt);});
+}
+
+/* =========================================================
+   事件
+   ========================================================= */
+function startGame(fresh){
+  if(fresh) S={path:[],votes:[]};
+  save();
+  $("start").classList.add("hidden"); $("ending").classList.add("hidden"); $("result").classList.add("hidden");
+  $("game").classList.remove("hidden"); render();
+}
+$("btnStart").onclick=()=>startGame(true);
+$("btnResume").onclick=()=>startGame(false);
+$("btnRestart").onclick=()=>{ if(confirm("重新开场？本局进度会清空。")) startGame(true); };
+$("btnAgain").onclick=()=>startGame(true);
+$("btnUndo").onclick=undo;
+$("btnTimer").onclick=startTimer;
+$("btnReveal").onclick=reveal;
+$("btnFate").onclick=fate;
+$("rNext").onclick=commit;
+$("rBack").onclick=()=>{ pending=null; $("result").classList.add("hidden"); };
+$("btnSkip").onclick=showEpi;
+$("btnCopy").onclick=copyRoute;
+$("btnFull").onclick=()=>{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); };
+$("opts").addEventListener("click",e=>{
+  const card=e.target.closest(".opt"); if(!card) return; const i=+card.dataset.i;
+  if(e.target.closest(".pick")) return choose(i);
+  const b=e.target.closest(".tb"); if(b) vote(i,b.dataset.a==="+"?1:-1);
+});
+document.addEventListener("keydown",e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  const inGame=!$("game").classList.contains("hidden"), inRes=!$("result").classList.contains("hidden");
+  if(!$("ending").classList.contains("hidden")){ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); showEpi(); } return; }
+  if(!inGame) { if(e.key==="Enter"&&!$("start").classList.contains("hidden")) startGame(true); return; }
+  if(inRes){
+    if(e.key==="Enter"||e.key==="ArrowRight"){ e.preventDefault(); commit(); }
+    else if(e.key==="Escape"||e.key.toLowerCase()==="z"){ pending=null; $("result").classList.add("hidden"); }
+    return;
+  }
+  const k=e.key.toUpperCase(), li=LETTERS.indexOf(k);
+  if(li>=0 && k.length===1){ vote(li,e.shiftKey?-1:1); return; }
+  if(/^[1-7]$/.test(e.key)){ vote(+e.key-1,1); return; }
+  if(e.key===" "){ e.preventDefault(); startTimer(); }
+  else if(e.key==="Enter"){ e.preventDefault(); reveal(); }
+  else if(k==="Z"||e.key==="Backspace"){ e.preventDefault(); undo(); }
+});
+
+/* 启动 */
+$("routeCount").textContent=`${TOTAL_NODES} 个剧情节点 · ${TOTAL_ROUTES.toLocaleString()} 条不同的路线 · 只有一个结局`;
+const saved=load();
+if(saved&&saved.path&&saved.path.length&&saved.path.every(p=>N[p.id])){ S=saved; $("btnResume").classList.remove("hidden"); $("btnResume").textContent=`继续上次的进度（第 ${S.path.length+1} 题）`; }
+</script>
+</body>
+</html>
