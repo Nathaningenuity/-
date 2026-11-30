@@ -2017,6 +2017,21 @@ body.class-mode .ft-top{display:none}
   .sgp-c{margin:0;max-width:85%;font-family:var(--serif);font-size:34pt;line-height:1.4}
 }
 @page sgcard{size:A4 landscape;margin:14mm}
+
+/* ---- link to the class branching game (game.html) ---- */
+.nav-links a.nav-game{color:#fff!important;background:#b8322a;border-radius:4px;padding:4px 12px;font-weight:600}
+.nav-links a.nav-game:hover{background:#8f241c}
+.btn-game{display:inline-flex;align-items:center;gap:10px;background:#b8322a;color:#fff!important;text-decoration:none!important;border-radius:6px;padding:12px 22px;font-size:17px;letter-spacing:2px;box-shadow:0 4px 0 #7d1f18;transition:transform .15s}
+.btn-game:hover{transform:translateY(-2px)}
+.game-banner{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:0 0 30px;padding:22px 26px;border-radius:8px;text-decoration:none!important;color:#f4e8d2!important;
+  background:linear-gradient(100deg,#1c120b 0%,#3a2214 60%,#6b2a1d 100%);box-shadow:0 14px 28px -18px rgba(60,40,20,.9);transition:transform .2s}
+.game-banner:hover{transform:translateY(-3px)}
+.game-banner .gb-seal{width:64px;height:64px;flex:none;border:3px solid #e0ad4c;color:#e0ad4c;border-radius:8px;display:grid;place-items:center;font-size:30px;font-weight:900;transform:rotate(-6deg)}
+.game-banner .gb-t{flex:1;min-width:220px}
+.game-banner b{display:block;font-size:24px;letter-spacing:3px;margin-bottom:4px}
+.game-banner span{font-size:15px;color:#d8c3a0;line-height:1.7}
+.game-banner .gb-go{background:#e0ad4c;color:#1b120b;border-radius:6px;padding:10px 20px;font-weight:700;letter-spacing:2px;white-space:nowrap}
+@media (max-width:700px){.hero-actions .btn-game{grid-column:1/-1;justify-content:center}}
 </style>
 </head>
 <body>
@@ -2038,6 +2053,7 @@ body.class-mode .ft-top{display:none}
     <a href="#people">人物卡片</a>
     <a href="#timeline">时间线</a>
     <a href="#play">互动</a>
+    <a href="game.html" class="nav-game">全班游戏</a>
     <a href="#live">课堂现场</a>
     <a href="#life">舞台之外</a>
     <a href="#outro">结语</a>
@@ -2090,6 +2106,7 @@ body.class-mode .ft-top{display:none}
       <h1>小人物与大时代<i class="dot"></i></h1>
       <div class="tag">一方小小空间<br>折射近代中国近六十年的社会震荡</div>
       <div class="hero-actions">
+        <a class="btn-game" href="game.html">🎭 全班互动游戏 ›</a>
         <a class="btn-ghost" href="#play">进入互动 ›</a>
         <button class="btn-pod" id="heroPod" title="小组原创播客录音 · 9分10秒">播放播客<span class="play"><svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg></span></button>
         <button class="btn-tldr" id="tldrBtn" aria-controls="tldr" aria-expanded="false">一分钟看懂 ›</button>
@@ -2348,6 +2365,7 @@ body.class-mode .ft-top{display:none}
 <section class="block" id="play">
   <div class="sec-head reveal"><span class="num">肆</span><h2>互动</h2><span class="motif" aria-hidden="true" data-nosearch><svg viewBox="0 0 200 62" preserveAspectRatio="xMaxYMax meet" focusable="false"><g transform="translate(22 28) rotate(-4)"><rect x="-17" y="-17" width="34" height="34" rx="3" fill="#f4ecd8" stroke="#b3161d" stroke-width="2"/><text y="8" text-anchor="middle" class="mo-kai" font-size="21" fill="#b3161d">甲</text></g><g transform="translate(68 28) rotate(-4)"><rect x="-17" y="-17" width="34" height="34" rx="3" fill="#b3161d" stroke="#b3161d" stroke-width="2"/><text y="8" text-anchor="middle" class="mo-kai" font-size="21" fill="#fbf3e2">乙</text></g><g transform="translate(114 28) rotate(-4)"><rect x="-17" y="-17" width="34" height="34" rx="3" fill="#f4ecd8" stroke="#b3161d" stroke-width="2"/><text y="8" text-anchor="middle" class="mo-kai" font-size="21" fill="#b3161d">丙</text></g><g transform="translate(170 28) rotate(-14)"><circle r="21" fill="none" stroke="#b3161d" stroke-width="2.4"/><circle r="17" fill="none" stroke="#b3161d" stroke-width="1"/><text y="6" text-anchor="middle" class="mo-kai" font-size="15" fill="#b3161d">选定</text></g><path class="mo-rule" d="M2 59Q100 56.6 198 59Q100 60.4 2 59Z"/></svg></span><span class="en">Interactive</span></div>
   <p class="sh-lede reveal">当一回掌柜，认一认茶客，把情节放回它的那一幕。</p>
+  <a class="game-banner reveal" href="game.html"><div class="gb-seal">茶</div><div class="gb-t"><b>全班互动：第一幕分支游戏</b><span>全班一起替剧中人做选择——五千多万条路线，只有一个结局：“将！你完啦！”</span></div><div class="gb-go">开始游戏 →</div></a>
   <div class="tabs reveal" role="tablist" aria-label="互动">
     <button class="on" data-p="game" role="tab" id="t-game" aria-controls="p-game" aria-label="如果你是王掌柜"><span class="tchip" aria-hidden="true"><svg viewBox="0 0 40 30"><use href="#o-gaiwan"/></svg></span><span class="tl-l">如果你是王掌柜</span><span class="tl-s" aria-hidden="true">当掌柜</span></button>
     <button data-p="quiz" role="tab" id="t-quiz" aria-controls="p-quiz" aria-label="谁说的？"><span class="tchip" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M6 8h28a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H18l-8 7v-7H6a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z" fill="#efe6d2" stroke="currentColor" stroke-width="2"/><path d="M13 15q-3 2-2 6M20 15q-3 2-2 6" stroke="#b3161d" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></span><span class="tl-l">谁说的？</span><span class="tl-s" aria-hidden="true">谁说的</span></button>
