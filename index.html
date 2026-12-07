@@ -136,7 +136,7 @@ section.block{position:relative;z-index:1;padding:110px 5vw;max-width:1200px;mar
 
 /* 时间线 */
 .sign-row{display:flex;align-items:flex-end;justify-content:center;gap:50px;margin:10px 0 50px}
-.sign{background:#f8f2e2;border:1px solid #b9a880;color:var(--ink);font-family:var(--kai);display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;letter-spacing:6px;box-shadow:0 6px 14px rgba(0,0,0,.12)}
+.sign{background:#f8f2e2;border:1px solid #b9a880;color:var(--ink);font-family:var(--kai);display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;letter-spacing:.25em;white-space:nowrap;line-height:1;padding:.55em 0 .3em;box-sizing:border-box;height:auto!important;box-shadow:0 6px 14px rgba(0,0,0,.12)}
 .sign-wrap{text-align:center;font-size:13px;color:var(--muted)}
 .sign-wrap .sign{margin:0 auto 10px;transform-origin:50% 100%}
 .sign-row .sign{opacity:0;transform:scale(.35)}
@@ -2068,7 +2068,7 @@ body.class-mode .ft-top{display:none}
 /* ---- link to the class branching game (game.html) ---- */
 .nav-links a.nav-game{color:#fff!important;background:#b8322a;border-radius:4px;padding:4px 12px;font-weight:600}
 .nav-links a.nav-game:hover{background:#8f241c}
-.btn-game{display:inline-flex;align-items:center;gap:10px;background:#b8322a;color:#fff!important;text-decoration:none!important;border-radius:6px;padding:12px 22px;font-size:17px;letter-spacing:2px;box-shadow:0 4px 0 #7d1f18;transition:transform .15s}
+.btn-game{display:inline-flex;align-items:center;justify-content:center;align-self:center;gap:10px;background:#a8322a;color:#fff8ec!important;text-decoration:none!important;border:1.5px solid #a8322a;border-radius:40px;padding:14px 26px;font-size:17px;letter-spacing:2px;box-shadow:0 8px 22px rgba(140,40,30,.25);transition:transform .15s,box-shadow .15s}
 .btn-game:hover{transform:translateY(-2px)}
 .game-banner{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:0 0 30px;padding:22px 26px;border-radius:8px;text-decoration:none!important;color:#f4e8d2!important;
   background:linear-gradient(100deg,#1c120b 0%,#3a2214 60%,#6b2a1d 100%);box-shadow:0 14px 28px -18px rgba(60,40,20,.9);transition:transform .2s}
@@ -2079,6 +2079,14 @@ body.class-mode .ft-top{display:none}
 .game-banner span{font-size:15px;color:#d8c3a0;line-height:1.7}
 .game-banner .gb-go{background:#e0ad4c;color:#1b120b;border-radius:6px;padding:10px 20px;font-weight:700;letter-spacing:2px;white-space:nowrap}
 @media (max-width:700px){.hero-actions .btn-game{grid-column:1/-1;justify-content:center}}
+
+/* fix: two poem columns sat on top of each other — lay them out side by side, right to left */
+.vert-poem,.intro-poem{flex-direction:column;align-items:flex-start}
+.vert-poem>span,.intro-poem>span{display:block;writing-mode:vertical-rl;white-space:nowrap;line-height:1.15}
+.vert-poem>span+span{margin-top:2.2em}
+.intro-poem>span+span{margin-top:2.2em}
+::selection{background:rgba(168,50,42,.18);color:inherit}
+html{scrollbar-color:#b9a27a #efe8d8}
 </style>
 </head>
 <body>
@@ -2151,7 +2159,7 @@ body.class-mode .ft-top{display:none}
       <h1>小人物与大时代<i class="dot"></i></h1>
       <div class="tag">一方小小空间<br>折射近代中国近六十年的社会震荡</div>
       <div class="hero-actions">
-        <a class="btn-game" href="game.html">🎭 全班互动游戏 ›</a>
+        <a class="btn-game" href="game.html">全班互动游戏 ›</a>
         <a class="btn-ghost" href="#play">进入互动 ›</a>
         <button class="btn-pod" id="heroPod" title="小组原创播客录音 · 9分10秒">播放播客<span class="play"><svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg></span></button>
         <button class="btn-tldr" id="tldrBtn" aria-controls="tldr" aria-expanded="false">一分钟看懂 ›</button>
